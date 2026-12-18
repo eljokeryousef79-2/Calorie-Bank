@@ -11,7 +11,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
     :root { color-scheme: light; }
@@ -419,7 +418,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="font-extrabold text-[#0b1e3b] text-base sm:text-lg">كشف الحساب لليوم المختار</h2>
-            <p class="text-xs text-slate-500">كل عملية سحب وإيداع مسجلة بنفس بنية جدول <code class="bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">transactions</code></p>
+            <p class="text-xs text-slate-500">كل عملية سحب وإيداع مسجلة</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="ledgerFilter" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold">
@@ -427,10 +426,6 @@
               <option value="withdrawal">سحوبات (وجبات)</option>
               <option value="deposit">إيداعات (تمارين)</option>
             </select>
-            <button id="btnExportJson" class="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#0b1e3b] flex items-center gap-1.5">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              تصدير JSON
-            </button>
           </div>
         </div>
 
@@ -457,15 +452,11 @@
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70 shadow-xs space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="font-extrabold text-[#0b1e3b] text-base sm:text-lg">قاعدة بيانات الأكلات المصرية والرياضية</h2>
+            <h2 class="font-extrabold text-[#0b1e3b] text-base sm:text-lg">الأكلات المصرية والرياضية</h2>
             <p class="text-xs text-slate-500">إجمالي الأصناف المتاحة الآن: <strong id="catalogTotalCount" class="text-[#00a84a] tabular-nums">0</strong> صنف</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btnOpenBarcodeFromCatalog" type="button" class="rounded-xl bg-[#0b1e3b] hover:bg-[#132d56] text-white px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition-colors">
-              <i data-lucide="scan-barcode" class="w-4 h-4 text-[#00e676]"></i>
-              مسح باركود
-            </button>
-            <input id="catalogSearch" type="search" placeholder="ابحث: محشي، كبدة، حواوشي، واي..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs w-44 sm:w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <input id="catalogSearch" type="search" placeholder="ابحث: محشي، كبدة، حواوشي، واي..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs w-48 sm:w-56 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
             <select id="catalogCategoryFilter" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold">
               <option value="all">كل التصنيفات</option>
               <option value="فطار">فطار شعبي ومصري</option>
@@ -709,19 +700,18 @@
   <div id="actionModal" class="hidden fixed inset-0 z-50 bg-[#0b1e3b]/55 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
     <div class="sheet-enter bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-3">
-        <h3 class="font-extrabold text-[#0b1e3b] text-base">إضافة معاملة جديدة</h3>
+        <h3 class="font-extrabold text-[#0b1e3b] text-base">احسب سعراتك</h3>
         <button id="btnCloseActionModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <!-- Action Sub-Tabs -->
-      <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl">
-        <button data-form="smart" class="form-tab py-1.5 text-[10px] sm:text-xs font-bold rounded-lg bg-white text-[#0b1e3b] shadow-xs">ذكي</button>
-        <button data-form="barcode" class="form-tab py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-slate-600">باركود</button>
-        <button data-form="catalog" class="form-tab py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-slate-600">الأكلات</button>
-        <button data-form="custom" class="form-tab py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-slate-600">سريع</button>
-        <button data-form="deposit" class="form-tab py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-slate-600">تمرين</button>
+      <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+        <button data-form="smart" class="form-tab py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-white text-[#0b1e3b] shadow-xs">ذكي</button>
+        <button data-form="catalog" class="form-tab py-1.5 text-[11px] sm:text-xs font-bold rounded-lg text-slate-600">الأكلات</button>
+        <button data-form="custom" class="form-tab py-1.5 text-[11px] sm:text-xs font-bold rounded-lg text-slate-600">سحب سريع</button>
+        <button data-form="deposit" class="form-tab py-1.5 text-[11px] sm:text-xs font-bold rounded-lg text-slate-600">تمرين</button>
       </div>
 
       <!-- Form: Smart Text -->
@@ -768,54 +758,6 @@
             <button id="btnConfirmReceipt" class="flex-1 bg-[#0b1e3b] hover:bg-[#132d56] text-white font-bold py-2 rounded-xl transition-colors">تأكيد وتسجيل</button>
             <button id="btnSaveReceiptToCatalog" class="px-3 py-2 rounded-xl border border-emerald-300 bg-white text-emerald-800 font-semibold hover:bg-emerald-50">حفظ كصنف</button>
             <button id="btnCancelReceipt" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-600 font-semibold">إلغاء</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Form: Barcode Scanner (Open Food Facts API) -->
-      <div id="form-barcode" class="hidden space-y-3">
-        <div class="flex gap-2">
-          <button id="btnStartScan" type="button" class="flex-1 bg-[#0b1e3b] hover:bg-[#132d56] text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors">
-            <i data-lucide="camera" class="w-4 h-4 text-[#00e676]"></i>
-            افتح الكاميرا للمسح
-          </button>
-          <button id="btnStopScan" type="button" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
-            إيقاف
-          </button>
-        </div>
-
-        <div id="barcodeReader" class="hidden rounded-2xl overflow-hidden border border-slate-200 bg-black min-h-[180px]"></div>
-
-        <div class="flex gap-2">
-          <input id="inpBarcodeManual" type="text" inputmode="numeric" dir="ltr" placeholder="أو اكتب رقم الباركود: 6221031..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-mono" />
-          <button id="btnLookupBarcode" type="button" class="shrink-0 bg-[#00b853] hover:bg-[#00a349] text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors">
-            بحث
-          </button>
-        </div>
-
-        <div id="barcodeStatus" class="hidden text-xs rounded-xl px-3 py-2 bg-slate-50 border border-slate-200/80 text-slate-600"></div>
-
-        <!-- Found Product Card -->
-        <div id="barcodeResult" class="hidden rounded-2xl border border-emerald-300 bg-emerald-50/60 p-3.5 space-y-3 text-xs">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div id="bcProdName" class="font-extrabold text-[#0b1e3b] text-sm"></div>
-              <div id="bcProdBrand" class="text-[11px] text-slate-500 mt-0.5"></div>
-            </div>
-            <span id="bcProdCode" dir="ltr" class="text-[10px] font-mono bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-500"></span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5 items-end">
-            <div>
-              <label class="block text-[10px] font-semibold text-slate-600 mb-1">الكمية (جرام)</label>
-              <input id="bcGrams" type="number" min="1" step="5" value="100" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold tabular-nums" />
-            </div>
-            <div id="bcMacrosSummary" class="text-[11px] font-bold text-[#0b1e3b] bg-white/80 rounded-xl px-2.5 py-2 border border-emerald-200/70 tabular-nums text-center"></div>
-          </div>
-
-          <div class="flex gap-2">
-            <button id="btnConfirmBarcode" type="button" class="flex-1 bg-[#0b1e3b] hover:bg-[#132d56] text-white font-bold py-2 rounded-xl transition-colors">خصم من الرصيد</button>
-            <button id="btnSaveBarcodeToCatalog" type="button" class="px-3 py-2 rounded-xl border border-emerald-300 bg-white text-emerald-800 font-bold hover:bg-emerald-50">حفظ في الأكلات</button>
           </div>
         </div>
       </div>
@@ -1498,7 +1440,6 @@
       if (subTab === 'smart') setTimeout(() => document.getElementById('smartInput').focus(), 60);
     }
     function closeActionModal() {
-      if (typeof stopBarcodeScanner === 'function') stopBarcodeScanner();
       document.getElementById('actionModal').classList.add('hidden');
     }
     function switchActionForm(target) {
@@ -1508,8 +1449,7 @@
           active ? 'bg-white text-[#0b1e3b] shadow-xs' : 'text-slate-600 hover:text-[#0b1e3b]'
         }`;
       });
-      if (target !== 'barcode' && typeof stopBarcodeScanner === 'function') stopBarcodeScanner();
-      ['smart', 'barcode', 'catalog', 'custom', 'deposit'].forEach(f => {
+      ['smart', 'catalog', 'custom', 'deposit'].forEach(f => {
         document.getElementById(`form-${f}`).classList.toggle('hidden', f !== target);
       });
     }
@@ -1871,133 +1811,6 @@
       showToast('تم تحميل معاملات يوم رياضي تجريبي');
     }
 
-    // ===== Barcode Scanner & Open Food Facts API =====
-    let html5QrScanner = null;
-    let scannedProduct = null;
-
-    function setBarcodeStatus(msg, tone = 'info') {
-      const el = document.getElementById('barcodeStatus');
-      if (!el) return;
-      el.textContent = msg;
-      const cls = tone === 'error'
-        ? 'text-xs rounded-xl px-3 py-2 bg-rose-50 border border-rose-200 text-rose-700'
-        : tone === 'success'
-          ? 'text-xs rounded-xl px-3 py-2 bg-emerald-50 border border-emerald-200 text-emerald-800'
-          : 'text-xs rounded-xl px-3 py-2 bg-slate-50 border border-slate-200/80 text-slate-600';
-      el.className = cls;
-      el.classList.remove('hidden');
-    }
-
-    function updateBarcodeMacrosPreview() {
-      if (!scannedProduct) return;
-      const g = Math.max(1, Number(document.getElementById('bcGrams').value) || 100);
-      const ratio = g / 100;
-      const kcal = Math.round(scannedProduct.kcal100 * ratio);
-      const p = Math.round(scannedProduct.p100 * ratio * 10) / 10;
-      const c = Math.round(scannedProduct.c100 * ratio * 10) / 10;
-      const f = Math.round(scannedProduct.f100 * ratio * 10) / 10;
-      document.getElementById('bcMacrosSummary').textContent = `${kcal} kcal · P:${p}g · C:${c}g · F:${f}g`;
-    }
-
-    async function stopBarcodeScanner() {
-      const reader = document.getElementById('barcodeReader');
-      const btnStart = document.getElementById('btnStartScan');
-      const btnStop = document.getElementById('btnStopScan');
-      if (html5QrScanner) {
-        try {
-          if (html5QrScanner.isScanning) await html5QrScanner.stop();
-          await html5QrScanner.clear();
-        } catch (e) {}
-        html5QrScanner = null;
-      }
-      if (reader) reader.classList.add('hidden');
-      if (btnStart) btnStart.classList.remove('hidden');
-      if (btnStop) btnStop.classList.add('hidden');
-    }
-
-    async function startBarcodeScanner() {
-      if (!window.Html5Qrcode) {
-        setBarcodeStatus('مكتبة الكاميرا لسه بتحمل أو مش متاحة — تقدر تكتب رقم الباركود يدوياً تحت.', 'error');
-        return;
-      }
-      const reader = document.getElementById('barcodeReader');
-      reader.classList.remove('hidden');
-      document.getElementById('btnStartScan').classList.add('hidden');
-      document.getElementById('btnStopScan').classList.remove('hidden');
-      setBarcodeStatus('وجّه الكاميرا ناحية الباركود بتاع المنتج...');
-      try {
-        html5QrScanner = new Html5Qrcode('barcodeReader');
-        await html5QrScanner.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 240, height: 120 } },
-          async decodedText => {
-            await stopBarcodeScanner();
-            document.getElementById('inpBarcodeManual').value = decodedText;
-            lookupBarcodeProduct(decodedText);
-          },
-          () => {}
-        );
-      } catch (err) {
-        await stopBarcodeScanner();
-        setBarcodeStatus('تعذّر فتح الكاميرا (تأكد من صلاحية الكاميرا أو اكتب رقم الباركود يدوياً).', 'error');
-      }
-    }
-
-    async function lookupBarcodeProduct(rawCode) {
-      const code = String(rawCode || '').replace(/[^\d]/g, '').trim();
-      if (!code || code.length < 4) {
-        setBarcodeStatus('اكتب رقم باركود صحيح (أرقام فقط).', 'error');
-        return;
-      }
-      document.getElementById('barcodeResult').classList.add('hidden');
-      // 1) Check user's local catalog first!
-      const localHit = getAllFoods().find(f => f.barcode === code);
-      if (localHit) {
-        scannedProduct = {
-          barcode: code, name: localHit.name, brand: 'محفوظ في كتالوجك',
-          kcal100: localHit.kcal, p100: localHit.p, c100: localHit.c, f100: localHit.f
-        };
-        document.getElementById('bcProdName').textContent = scannedProduct.name;
-        document.getElementById('bcProdBrand').textContent = scannedProduct.brand;
-        document.getElementById('bcProdCode').textContent = code;
-        document.getElementById('bcGrams').value = localHit.grams || 100;
-        updateBarcodeMacrosPreview();
-        document.getElementById('barcodeResult').classList.remove('hidden');
-        setBarcodeStatus('تم العثور على المنتج من كتالوجك المحلي!', 'success');
-        return;
-      }
-
-      setBarcodeStatus('جاري البحث عن المنتج في Open Food Facts...');
-      try {
-        const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`);
-        if (!res.ok) throw new Error('http');
-        const data = await res.json();
-        if (!data || data.status !== 1 || !data.product) {
-          setBarcodeStatus('المنتج ده مش مسجل في Open Food Facts لسه — تقدر تضيفه مرة واحدة من تبويب (سريع) وهيتحفظ دايماً.', 'error');
-          return;
-        }
-        const p = data.product;
-        const n = p.nutriments || {};
-        const kcal100 = Number(n['energy-kcal_100g']) || Math.round((Number(n['energy-kj_100g']) || 0) / 4.184) || 0;
-        const p100 = Number(n.proteins_100g) || 0;
-        const c100 = Number(n.carbohydrates_100g) || 0;
-        const f100 = Number(n.fat_100g) || 0;
-        const name = (p.product_name_ar || p.product_name || p.product_name_en || `منتج (${code})`).trim();
-        const brand = (p.brands || 'Open Food Facts').trim();
-
-        scannedProduct = { barcode: code, name, brand, kcal100, p100, c100, f100 };
-        document.getElementById('bcProdName').textContent = name;
-        document.getElementById('bcProdBrand').textContent = brand;
-        document.getElementById('bcProdCode').textContent = code;
-        document.getElementById('bcGrams').value = 100;
-        updateBarcodeMacrosPreview();
-        document.getElementById('barcodeResult').classList.remove('hidden');
-        setBarcodeStatus('تم العثور على المنتج! عدّل الجرامات واضغط خصم أو حفظ.', 'success');
-      } catch (err) {
-        setBarcodeStatus('تعذّر الاتصال بقاعدة بيانات Open Food Facts — تأكد من الإنترنت وحاول تاني.', 'error');
-      }
-    }
-
     function init() {
       autoCloseAndRolloverIfNewDay();
       refreshFoodDropdown();
@@ -2182,13 +1995,6 @@
 
       // Ledger Filter & Export
       document.getElementById('ledgerFilter').addEventListener('change', renderLedgerTable);
-      document.getElementById('btnExportJson').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), user: state.user, targets: calculateTargets(state.user), transactions: state.transactions }, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = 'calorie-bank-ledger.json';
-        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-        showToast('تم تصدير كشف الحساب JSON');
-      });
 
       // Settings bindings + explicit Save button
       const readProfileFromInputs = () => {
@@ -2234,48 +2040,6 @@
       });
       document.getElementById('btnResetProfile').addEventListener('click', () => {
         state.user = { ...DEFAULT_USER }; saveState(); renderAll(); showToast('تم إرجاع بيانات الرياضي الافتراضية');
-      });
-
-      // Barcode Scanner events
-      document.getElementById('btnOpenBarcodeFromCatalog').addEventListener('click', () => openActionModal('barcode'));
-      document.getElementById('btnStartScan').addEventListener('click', startBarcodeScanner);
-      document.getElementById('btnStopScan').addEventListener('click', stopBarcodeScanner);
-      document.getElementById('btnLookupBarcode').addEventListener('click', () => lookupBarcodeProduct(document.getElementById('inpBarcodeManual').value));
-      document.getElementById('inpBarcodeManual').addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); lookupBarcodeProduct(e.target.value); }
-      });
-      document.getElementById('bcGrams').addEventListener('input', updateBarcodeMacrosPreview);
-      document.getElementById('btnConfirmBarcode').addEventListener('click', () => {
-        if (!scannedProduct) return;
-        const g = Math.max(1, Number(document.getElementById('bcGrams').value) || 100);
-        const r = g / 100;
-        const kcal = Math.round(scannedProduct.kcal100 * r);
-        addTransaction({
-          txType: 'withdrawal', category: 'snack', source: 'barcode',
-          title: `${scannedProduct.name} (${g} جم)`,
-          calories: kcal,
-          proteinG: Math.round(scannedProduct.p100 * r * 10) / 10,
-          carbsG: Math.round(scannedProduct.c100 * r * 10) / 10,
-          fatG: Math.round(scannedProduct.f100 * r * 10) / 10
-        });
-        showToast(`تم خصم ${scannedProduct.name} (${kcal} kcal)`);
-        closeActionModal();
-      });
-      document.getElementById('btnSaveBarcodeToCatalog').addEventListener('click', () => {
-        if (!scannedProduct) return;
-        const added = addCustomFoodToCatalog({
-          name: `${scannedProduct.name} (100 جم)`,
-          unit: '100 جم',
-          kcal: Math.round(scannedProduct.kcal100),
-          p: Math.round(scannedProduct.p100 * 10) / 10,
-          c: Math.round(scannedProduct.c100 * 10) / 10,
-          f: Math.round(scannedProduct.f100 * 10) / 10
-        });
-        if (added && userFoods.length > 0) {
-          userFoods[0].barcode = scannedProduct.barcode;
-          saveUserFoods();
-        }
-        showToast(added ? 'تم حفظ المنتج بالباركود في كتالوجك!' : 'موجود بالفعل في الكتالوج', added ? 'success' : 'info');
       });
 
       // Theme toggle on bank card
