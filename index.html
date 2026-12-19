@@ -2882,7 +2882,8 @@
           const target = btn.dataset.tab;
           document.querySelectorAll('.tab-btn').forEach(b => {
             const active = b.dataset.tab === target;
-            b.className = `tab-btn px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm transition-all ${
+            const hideCoach = b.id === 'navCoachBtn' && state.user.role !== 'coach';
+            b.className = `${hideCoach ? 'hidden ' : ''}tab-btn px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm transition-all ${
               active ? 'font-bold bg-[#0b1e3b] text-white shadow-xs' : 'font-semibold text-slate-600 hover:text-[#0b1e3b]'
             }`;
           });
