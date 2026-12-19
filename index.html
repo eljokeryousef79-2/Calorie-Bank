@@ -2768,10 +2768,10 @@
           : 'bg-emerald-100 text-emerald-800'
         );
         document.getElementById('tdmMeta').textContent = `${u.weightKg} كجم · ${u.heightCm} سم · هدف السعرات ${fmt(targets.openingCalories)} kcal`;
-        const consumed = totals.totalWithdrawals || 0;
-        const target = totals.opening || targets.openingCalories || 0;
+        const consumed = totals.withdrawals || 0;
+        const target = totals.available || targets.openingCalories || 0;
         document.getElementById('tdmCalories').textContent = `${fmt(consumed)} / ${fmt(target)}`;
-        document.getElementById('tdmProtein').textContent = `${fmt(totals.protein)} / ${fmt(targets.protein)}جم`;
+        document.getElementById('tdmProtein').textContent = `${fmt(totals.protein)} / ${fmt(targets.targetProteinG)}جم`;
         document.getElementById('tdmWaterSteps').textContent = `${dayObj?.waterGlasses || 0} كوب · ${fmt(dayObj?.steps || 0)}`;
       } else {
         badge.textContent = 'جديد';
@@ -2787,12 +2787,12 @@
         mealsEl.innerHTML = '<div class="rounded-xl bg-slate-50 p-3 text-center text-xs text-slate-400">مفيش وجبات أو تمارين مسجلة النهاردة.</div>';
       } else {
         mealsEl.innerHTML = txs.map(t => {
-          const isEx = t.type === 'deposit';
+          const isEx = t.txType === 'deposit' || t.type === 'deposit';
           const kcal = Math.round(Number(t.calories) || 0);
           return `<div class="rounded-xl bg-slate-50 border border-slate-200/70 px-3 py-2 flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-bold text-[#0b1e3b] truncate">${escapeHtml(t.name || t.title || (isEx ? 'تمرين' : 'وجبة'))}</div>
-              ${isEx ? '' : `<div class="text-[10px] text-slate-400 tabular-nums">P ${Math.round(t.protein || 0)} · C ${Math.round(t.carbs || 0)} · F ${Math.round(t.fat || 0)}</div>`}
+              ${isEx ? '' : `<div class="text-[10px] text-slate-400 tabular-nums">P ${Math.round(t.proteinG || t.protein || 0)} · C ${Math.round(t.carbsG || t.carbs || 0)} · F ${Math.round(t.fatG || t.fat || 0)}</div>`}
             </div>
             <div class="font-extrabold tabular-nums shrink-0 ${isEx ? 'text-emerald-600' : 'text-rose-600'}">${isEx ? '+' : '-'}${fmt(kcal)}</div>
           </div>`;
@@ -2927,8 +2927,8 @@
           const dayObj = (appData.days && appData.days[today]) ? appData.days[today] : null;
           const txs = (dayObj && Array.isArray(dayObj.transactions)) ? dayObj.transactions : [];
           const totals = calculateLedgerTotals(txs, targets, { ...u, rolloverCalories: dayObj?.rolloverCalories || 0 });
-          const consumed = totals.totalWithdrawals || 0;
-          const target = Math.max(1, totals.opening || targets.openingCalories || 1);
+          const consumed = totals.withdrawals || 0;
+          const target = Math.max(1, totals.available || targets.openingCalories || 1);
           const pct = Math.min(100, Math.round((consumed / target) * 100));
           const hasTodayLog = txs.length > 0 || (dayObj?.waterGlasses || 0) > 0 || (dayObj?.steps || 0) > 0;
           if (hasTodayLog) activeCount++;
@@ -2950,7 +2950,7 @@
                     <span class="font-extrabold text-[#0b1e3b] text-sm">${tName}</span>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${goalCls}">${goalTxt}</span>
                   </div>
-                  <div class="text-[11px] text-slate-400 mt-0.5 tabular-nums">${u.weightKg} كجم · هدف البروتين ${fmt(targets.protein)} جم</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5 tabular-nums">${u.weightKg} كجم · هدف البروتين ${fmt(targets.targetProteinG)} جم</div>
                 </div>
                 <button type="button" data-unlink-trainee="${escapeHtml(link.id)}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors">فصل</button>
               </div>
