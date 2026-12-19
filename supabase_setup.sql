@@ -25,3 +25,7 @@ CREATE POLICY "Users can update own state"
   ON public.user_app_state FOR UPDATE
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
+
+-- صلاحيات الوصول الأساسية للمستخدم المسجّل (ضرورية في مشاريع Supabase الجديدة)
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.user_app_state TO authenticated;

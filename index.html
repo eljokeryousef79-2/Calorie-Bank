@@ -2865,11 +2865,19 @@
           if (bootOverlay) bootOverlay.classList.remove('hidden');
         };
 
+        let loadedUserId = null;
+        let cloudPullInFlight = null;
+
         const enterApp = async (user) => {
-          if (currentAuthUser && user && currentAuthUser.id === user.id) {
+          if (!user) return;
+          if (loadedUserId === user.id) {
             loginScreen.classList.add('hidden');
             cloudBox.classList.remove('hidden');
             hideBootOverlay();
+            return;
+          }
+          if (cloudPullInFlight && currentAuthUser && currentAuthUser.id === user.id) {
+            await cloudPullInFlight;
             return;
           }
           showBootOverlay('جاري تحميل بيانات حسابك...');
@@ -2877,12 +2885,22 @@
           loginScreen.classList.add('hidden');
           cloudBox.classList.remove('hidden');
           cloudEmailEl.textContent = (user.email || '').replace(`@${DEFAULT_LOGIN_DOMAIN}`, '');
-          await pullCloudState();
-          hideBootOverlay();
+          cloudPullInFlight = (async () => {
+            try {
+              await pullCloudState();
+              loadedUserId = user.id;
+            } finally {
+              cloudPullInFlight = null;
+              hideBootOverlay();
+            }
+          })();
+          await cloudPullInFlight;
         };
 
         const showLogin = () => {
           currentAuthUser = null;
+          loadedUserId = null;
+          cloudPullInFlight = null;
           cloudBox.classList.add('hidden');
           document.getElementById('onboardingScreen').classList.add('hidden');
           loginScreen.classList.remove('hidden');
