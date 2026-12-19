@@ -165,7 +165,7 @@
   </style>
 </head>
 <body class="min-h-screen antialiased">
-  <!-- Invite-Only Login Screen (Active automatically when Supabase keys are configured) -->
+  <!-- Auth Screen: Login, Open Sign-Up & Google OAuth (Active when Supabase keys are configured) -->
   <div id="loginScreen" class="hidden fixed inset-0 z-[100] bg-[#071120] flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-[#0f1f38] border border-slate-700/60 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 text-white">
       <div class="flex flex-col items-center text-center gap-2.5">
@@ -176,13 +176,22 @@
           <h1 class="text-xl font-extrabold tracking-tight">بنك السعرات</h1>
           <p class="text-[11px] font-bold tracking-widest text-[#00e676] uppercase mt-0.5" dir="ltr">Calorie Bank</p>
         </div>
-        <p class="text-xs text-slate-400">الدخول مقتصر على الحسابات المفعّلة فقط</p>
+        <p class="text-xs text-slate-400">سجّل دخولك أو اعمل حساب جديد في ثواني</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-[#071120]/70 p-1 rounded-2xl border border-slate-700/60">
+        <button id="authTabLogin" type="button" class="py-2 text-xs font-bold rounded-xl transition-colors bg-[#00b853] text-white shadow-sm">
+          تسجيل دخول
+        </button>
+        <button id="authTabSignup" type="button" class="py-2 text-xs font-bold rounded-xl transition-colors text-slate-300 hover:text-white">
+          إنشاء حساب
+        </button>
       </div>
 
       <form id="loginForm" class="space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">اسم المستخدم أو الإيميل</label>
-          <input id="loginUser" type="text" required autocomplete="username" dir="ltr" placeholder="ahmed" class="w-full rounded-xl bg-[#132541] border border-slate-600/60 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00b853]/60" />
+          <input id="loginUser" type="text" required autocomplete="username" dir="ltr" placeholder="name@example.com" class="w-full rounded-xl bg-[#132541] border border-slate-600/60 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00b853]/60" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">كلمة المرور</label>
@@ -193,6 +202,42 @@
           تسجيل الدخول
         </button>
       </form>
+
+      <form id="signupForm" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">البريد الإلكتروني</label>
+          <input id="signupEmail" type="email" required autocomplete="email" dir="ltr" placeholder="name@example.com" class="w-full rounded-xl bg-[#132541] border border-slate-600/60 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00b853]/60" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">كلمة المرور (6 أحرف أو أكثر)</label>
+          <input id="signupPass" type="password" required minlength="6" autocomplete="new-password" dir="ltr" placeholder="••••••••" class="w-full rounded-xl bg-[#132541] border border-slate-600/60 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00b853]/60" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">تأكيد كلمة المرور</label>
+          <input id="signupPassConfirm" type="password" required minlength="6" autocomplete="new-password" dir="ltr" placeholder="••••••••" class="w-full rounded-xl bg-[#132541] border border-slate-600/60 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00b853]/60" />
+        </div>
+        <div id="signupError" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-3 py-2 text-xs text-rose-300 text-center"></div>
+        <div id="signupSuccess" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-3 py-2 text-xs text-emerald-300 text-center leading-relaxed"></div>
+        <button id="btnSignupSubmit" type="submit" class="w-full bg-[#00b853] hover:bg-[#00a349] text-white font-bold text-sm py-3 rounded-xl shadow-md transition-colors">
+          إنشاء حساب جديد
+        </button>
+      </form>
+
+      <div class="flex items-center gap-3">
+        <div class="h-px flex-1 bg-slate-700/70"></div>
+        <span class="text-[11px] text-slate-400 font-semibold">أو</span>
+        <div class="h-px flex-1 bg-slate-700/70"></div>
+      </div>
+
+      <button id="btnGoogleLogin" type="button" class="w-full bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm py-2.5 px-4 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2.5">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        <span>المتابعة بحساب Google</span>
+      </button>
     </div>
   </div>
 
@@ -433,6 +478,52 @@
         </div>
       </div>
 
+      <!-- Layer 2.5: Water & Steps Quick Tracker -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 shadow-xs flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="droplets" class="w-3.5 h-3.5 text-sky-500"></i>
+              <span class="text-[11px] sm:text-xs font-bold text-slate-600">المياه</span>
+            </div>
+            <span id="waterLiters" class="text-[10px] text-slate-400 tabular-nums">0.0 لتر</span>
+          </div>
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <div class="flex items-baseline gap-1">
+              <span id="waterCount" class="text-xl sm:text-2xl font-extrabold text-[#0b1e3b] tabular-nums">0</span>
+              <span class="text-[10px] sm:text-xs text-slate-400">/ 8 كوب</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="btnWaterMinus" type="button" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center transition-colors" aria-label="تقليل كوب ماء">−</button>
+              <button id="btnWaterPlus" type="button" class="w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-600 font-bold text-sm flex items-center justify-center transition-colors" aria-label="إضافة كوب ماء">+</button>
+            </div>
+          </div>
+          <div class="h-1.5 bg-slate-100 rounded-full mt-2.5 overflow-hidden">
+            <div id="barWater" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 shadow-xs flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="footprints" class="w-3.5 h-3.5 text-[#00a84a]"></i>
+              <span class="text-[11px] sm:text-xs font-bold text-slate-600">الخطوات</span>
+            </div>
+            <span class="text-[10px] text-slate-400 tabular-nums">هدف 8,000</span>
+          </div>
+          <div class="mt-2 flex items-center justify-between gap-1.5">
+            <input id="stepsInput" type="number" min="0" max="100000" step="500" value="0" class="w-20 sm:w-24 text-lg sm:text-xl font-extrabold text-[#0b1e3b] bg-transparent border-b border-dashed border-slate-300 focus:border-[#00b853] focus:outline-none tabular-nums" aria-label="عدد الخطوات" />
+            <div class="flex items-center gap-1">
+              <button id="btnStepsMinus" type="button" class="px-1.5 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[10px] flex items-center justify-center transition-colors" aria-label="خصم ألف خطوة">-1k</button>
+              <button id="btnStepsPlus" type="button" class="px-1.5 h-7 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#00a84a] font-bold text-[10px] flex items-center justify-center transition-colors" aria-label="إضافة ألف خطوة">+1k</button>
+            </div>
+          </div>
+          <div class="h-1.5 bg-slate-100 rounded-full mt-2.5 overflow-hidden">
+            <div id="barSteps" class="h-full bg-[#00b853] rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Layer 3: Clean Recent Transactions Feed -->
       <div class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs">
         <div class="flex items-center justify-between mb-3">
@@ -490,6 +581,73 @@
           <span class="text-[11px] text-slate-400">اضغط على أي يوم لعرض تفاصيله</span>
         </div>
         <div id="weeklyHistoryGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2"></div>
+      </div>
+
+      <!-- Weekly Bank Statement Summary -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#00a84a]"></i>
+            <h2 class="font-extrabold text-[#0b1e3b] text-sm sm:text-base">كشف الحساب الأسبوعي</h2>
+          </div>
+          <span id="weeklyDaysCountBadge" class="text-[11px] font-semibold text-slate-400 tabular-nums">0 أيام مسجلة</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-slate-50 p-3.5 border border-slate-200/60">
+            <div class="text-[11px] text-slate-500">متوسط السعرات/يوم</div>
+            <div id="wkAvgKcal" class="text-lg sm:text-xl font-extrabold text-[#0b1e3b] tabular-nums mt-0.5">—</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-3.5 border border-slate-200/60">
+            <div class="text-[11px] text-slate-500">أيام الالتزام</div>
+            <div id="wkAdherence" class="text-lg sm:text-xl font-extrabold text-[#00a84a] tabular-nums mt-0.5">—</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-3.5 border border-slate-200/60">
+            <div class="text-[11px] text-slate-500">صافي العجز / الفائض</div>
+            <div id="wkNetBalance" class="text-lg sm:text-xl font-extrabold text-[#0b1e3b] tabular-nums mt-0.5">—</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-3.5 border border-slate-200/60">
+            <div class="text-[11px] text-slate-500">تغيّر الوزن المتوقع</div>
+            <div id="wkProjectedWeight" class="text-lg sm:text-xl font-extrabold text-sky-700 tabular-nums mt-0.5">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weight Tracker Check-in -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="trending-down" class="w-4 h-4 text-[#00a84a]"></i>
+            <h2 class="font-extrabold text-[#0b1e3b] text-sm sm:text-base">تتبّع الوزن</h2>
+          </div>
+          <span id="weightLatestBadge" class="text-[11px] font-bold text-slate-500 tabular-nums">لا توجد قراءات بعد</span>
+        </div>
+
+        <form id="weightLogForm" class="flex flex-wrap sm:flex-nowrap items-end gap-2.5">
+          <div class="flex-1 min-w-[125px]">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">التاريخ</label>
+            <input id="weightLogDate" type="date" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm tabular-nums" />
+          </div>
+          <div class="w-28 sm:w-32">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">الوزن (كجم)</label>
+            <input id="weightLogValue" type="number" step="0.1" min="30" max="250" required placeholder="80.0" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold tabular-nums" />
+          </div>
+          <button type="submit" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#00b853] hover:bg-[#00a349] text-white text-xs sm:text-sm font-bold transition-colors shrink-0">
+            تسجيل الوزن
+          </button>
+        </form>
+
+        <div id="weightSyncBanner" class="hidden rounded-2xl bg-sky-50 border border-sky-200/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-900">
+          <span id="weightSyncText"></span>
+          <button id="btnApplyWeightToProfile" type="button" class="px-3 py-1 rounded-lg bg-[#0b1e3b] hover:bg-[#132541] text-white font-bold text-[11px] transition-colors">
+            تحديث الرصيد بالوزن الجديد
+          </button>
+        </div>
+
+        <div id="weightChartWrap" class="hidden relative h-48">
+          <canvas id="weightChart"></canvas>
+        </div>
+
+        <div id="weightLogsList" class="divide-y divide-slate-100 max-h-44 overflow-y-auto"></div>
       </div>
 
       <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70 shadow-xs space-y-4">
@@ -789,11 +947,12 @@
       </div>
 
       <!-- Action Sub-Tabs -->
-      <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
-        <button data-form="smart" class="form-tab py-1.5 text-[11px] sm:text-xs font-bold rounded-lg bg-white text-[#0b1e3b] shadow-xs">ذكي</button>
-        <button data-form="catalog" class="form-tab py-1.5 text-[11px] sm:text-xs font-bold rounded-lg text-slate-600">الأكلات</button>
-        <button data-form="custom" class="form-tab py-1.5 text-[11px] sm:text-xs font-bold rounded-lg text-slate-600">سحب سريع</button>
-        <button data-form="deposit" class="form-tab py-1.5 text-[11px] sm:text-xs font-bold rounded-lg text-slate-600">تمرين</button>
+      <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl">
+        <button data-form="smart" class="form-tab py-1.5 text-[10px] sm:text-xs font-bold rounded-lg bg-white text-[#0b1e3b] shadow-xs">ذكي</button>
+        <button data-form="catalog" class="form-tab py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-slate-600">الأكلات</button>
+        <button data-form="favorites" class="form-tab py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-slate-600">المفضلة</button>
+        <button data-form="custom" class="form-tab py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-slate-600">سريع</button>
+        <button data-form="deposit" class="form-tab py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-slate-600">تمرين</button>
       </div>
 
       <!-- Form: Smart Text -->
@@ -931,6 +1090,12 @@
         <p id="depositModeNote" class="text-[11px] rounded-xl px-3 py-2 bg-sky-50 text-sky-800 border border-sky-200/70"></p>
         <button type="submit" class="w-full bg-[#00b853] hover:bg-[#00a349] text-white text-sm font-bold py-2.5 rounded-xl transition-colors">تسجيل إيداع تمرين</button>
       </form>
+
+      <!-- Form: Favorite / Recurring Meals -->
+      <div id="form-favorites" class="hidden space-y-3">
+        <p class="text-[11px] text-slate-500">اضغط علامة النجمة <span class="text-amber-500">★</span> جنب أي وجبة سجلّتها في يومك عشان تتحفظ هنا وتضيفها تاني بضغطة واحدة.</p>
+        <div id="favoritesModalList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+      </div>
     </div>
   </div>
 
@@ -973,6 +1138,8 @@
               days: state.days,
               lastOpenDate: state.lastOpenDate,
               userFoods,
+              favorites: state.favorites || [],
+              weightLogs: state.weightLogs || [],
               theme: isDarkMode() ? 'dark' : 'light'
             },
             updated_at: new Date().toISOString()
@@ -999,6 +1166,8 @@
           const isOnboarded = d.user.onboarded !== undefined ? Boolean(d.user.onboarded) : true;
           state.user = { ...DEFAULT_USER, ...d.user, onboarded: isOnboarded };
           state.days = (d.days && typeof d.days === 'object') ? d.days : {};
+          state.favorites = Array.isArray(d.favorites) ? d.favorites : [];
+          state.weightLogs = Array.isArray(d.weightLogs) ? d.weightLogs : [];
           state.lastOpenDate = d.lastOpenDate || getTodayKey();
           state.activeDate = getTodayKey();
           ensureDay(state.activeDate);
@@ -1018,7 +1187,9 @@
           const today = getTodayKey();
           state.user = { ...DEFAULT_USER, onboarded: false };
           state.days = {};
-          state.days[today] = { transactions: [], rolloverCalories: 0, closed: false };
+          state.days[today] = { transactions: [], rolloverCalories: 0, closed: false, waterGlasses: 0, steps: 0 };
+          state.favorites = [];
+          state.weightLogs = [];
           state.activeDate = today;
           state.lastOpenDate = today;
           state.transactions = state.days[today].transactions;
@@ -1264,12 +1435,15 @@
     let state = loadState();
     let pendingReceipt = null;
     let macroChart = null;
+    let weightChart = null;
 
     function ensureDay(key) {
       if (!state.days[key]) {
-        state.days[key] = { transactions: [], rolloverCalories: 0, closed: false };
+        state.days[key] = { transactions: [], rolloverCalories: 0, closed: false, waterGlasses: 0, steps: 0 };
       }
       if (!Array.isArray(state.days[key].transactions)) state.days[key].transactions = [];
+      if (typeof state.days[key].waterGlasses !== 'number') state.days[key].waterGlasses = 0;
+      if (typeof state.days[key].steps !== 'number') state.days[key].steps = 0;
       return state.days[key];
     }
 
@@ -1313,11 +1487,13 @@
             const loaded = {
               user: { ...DEFAULT_USER, ...p.user },
               days: p.days,
+              favorites: Array.isArray(p.favorites) ? p.favorites : [],
+              weightLogs: Array.isArray(p.weightLogs) ? p.weightLogs : [],
               activeDate: today,
               lastOpenDate: p.lastOpenDate || today,
               transactions: []
             };
-            if (!loaded.days[today]) loaded.days[today] = { transactions: [], rolloverCalories: 0, closed: false };
+            if (!loaded.days[today]) loaded.days[today] = { transactions: [], rolloverCalories: 0, closed: false, waterGlasses: 0, steps: 0 };
             loaded.transactions = loaded.days[today].transactions;
             return loaded;
           }
@@ -1334,15 +1510,15 @@
         }
       } catch (e) {}
       const days = {};
-      days[today] = { transactions: [], rolloverCalories: 0, closed: false };
-      return { user: { ...DEFAULT_USER }, days, activeDate: today, lastOpenDate: today, transactions: days[today].transactions };
+      days[today] = { transactions: [], rolloverCalories: 0, closed: false, waterGlasses: 0, steps: 0 };
+      return { user: { ...DEFAULT_USER }, days, favorites: [], weightLogs: [], activeDate: today, lastOpenDate: today, transactions: days[today].transactions };
     }
 
     function saveStateLocalOnly() {
       try {
         const dayObj = ensureDay(state.activeDate);
         dayObj.transactions = state.transactions;
-        const payload = { user: state.user, days: state.days, lastOpenDate: state.lastOpenDate };
+        const payload = { user: state.user, days: state.days, favorites: state.favorites || [], weightLogs: state.weightLogs || [], lastOpenDate: state.lastOpenDate };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (e) {}
     }
@@ -1564,9 +1740,10 @@
           active ? 'bg-white text-[#0b1e3b] shadow-xs' : 'text-slate-600 hover:text-[#0b1e3b]'
         }`;
       });
-      ['smart', 'catalog', 'custom', 'deposit'].forEach(f => {
+      ['smart', 'catalog', 'favorites', 'custom', 'deposit'].forEach(f => {
         document.getElementById(`form-${f}`).classList.toggle('hidden', f !== target);
       });
+      if (target === 'favorites') renderFavoritesModal();
     }
 
     function updateExerciseAutoCalc() {
@@ -1738,6 +1915,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="font-extrabold text-sm tabular-nums ${isDep ? 'text-[#00a84a]' : 'text-rose-600'}">${isDep ? '+' : '-'}${fmt(tx.calories)}</span>
+              ${!isDep ? `<button data-fav-id="${tx.id}" class="fav-tx-btn p-1 rounded-lg transition-colors ${isMealFavorited(tx) ? 'text-amber-500' : 'text-slate-300 hover:text-amber-500'}" title="${isMealFavorited(tx) ? 'محفوظة في المفضلة' : 'حفظ في المفضلة'}"><i data-lucide="star" class="w-4 h-4${isMealFavorited(tx) ? ' fill-current' : ''}"></i></button>` : ''}
               <button data-del-id="${tx.id}" class="del-tx-btn text-slate-300 hover:text-rose-600 p-1 rounded-lg transition-colors" title="حذف">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
@@ -1764,7 +1942,7 @@
             <td class="py-3 px-2 text-xs"><span class="px-2 py-0.5 rounded-full font-semibold ${isDep ? 'bg-emerald-50 text-[#00a84a]' : 'bg-rose-50 text-rose-700'}">${isDep ? 'إيداع' : 'سحب'}</span></td>
             <td class="py-3 px-2 text-xs text-slate-600 tabular-nums">${isDep ? '—' : `P:${tx.proteinG}g · C:${tx.carbsG}g · F:${tx.fatG}g`}</td>
             <td class="py-3 px-2 font-extrabold tabular-nums ${isDep ? 'text-[#00a84a]' : 'text-rose-600'}">${isDep ? '+' : '-'}${fmt(tx.calories)}</td>
-            <td class="py-3 px-2 text-center"><button data-del-id="${tx.id}" class="del-tx-btn text-slate-400 hover:text-rose-600 p-1 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+            <td class="py-3 px-2 text-center whitespace-nowrap">${!isDep ? `<button data-fav-id="${tx.id}" class="fav-tx-btn p-1 rounded-lg ${isMealFavorited(tx) ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'}" title="حفظ في المفضلة"><i data-lucide="star" class="w-4 h-4${isMealFavorited(tx) ? ' fill-current' : ''}"></i></button>` : ''}<button data-del-id="${tx.id}" class="del-tx-btn text-slate-400 hover:text-rose-600 p-1 rounded-lg" title="حذف"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
           </tr>`;
       }).join('');
       if (window.lucide) lucide.createIcons();
@@ -1790,6 +1968,215 @@
       const activeRoll = ensureDay(state.activeDate).rolloverCalories || 0;
       document.getElementById('inpRollover').value = activeRoll;
       document.getElementById('rolloverValue').textContent = `${activeRoll > 0 ? '+' : ''}${activeRoll} kcal`;
+    }
+
+    function isMealFavorited(tx) {
+      if (!Array.isArray(state.favorites)) return false;
+      return state.favorites.some(f => f.title === tx.title && Math.round(f.calories) === Math.round(tx.calories));
+    }
+
+    function toggleFavoriteFromTx(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx || tx.txType === 'deposit') return;
+      if (!Array.isArray(state.favorites)) state.favorites = [];
+      const idx = state.favorites.findIndex(f => f.title === tx.title && Math.round(f.calories) === Math.round(tx.calories));
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+        showToast('تمت إزالة الوجبة من المفضلة', 'info');
+      } else {
+        state.favorites.unshift({
+          id: 'fav_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          title: tx.title,
+          category: tx.category || 'lunch',
+          calories: Math.round(tx.calories),
+          proteinG: Number(tx.proteinG) || 0,
+          carbsG: Number(tx.carbsG) || 0,
+          fatG: Number(tx.fatG) || 0
+        });
+        showToast('تم حفظ الوجبة في المفضلة ★');
+      }
+      saveState();
+      renderRecentTx();
+      renderLedgerTable();
+      renderFavoritesModal();
+    }
+
+    function renderFavoritesModal() {
+      const box = document.getElementById('favoritesModalList');
+      if (!box) return;
+      const favs = Array.isArray(state.favorites) ? state.favorites : [];
+      if (favs.length === 0) {
+        box.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">لسه مفيش وجبات مفضلة.<br/>سجّل وجبة واضغط على النجمة <span class="text-amber-500">★</span> عشان ترجع لها بضغطة واحدة.</div>`;
+        return;
+      }
+      box.innerHTML = favs.map(f => `
+        <div class="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 border border-slate-200/70 px-3.5 py-2.5">
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-bold text-[#0b1e3b] truncate">${escapeHtml(f.title)}</div>
+            <div class="text-[10px] text-slate-500 mt-0.5 tabular-nums">${fmt(f.calories)} kcal · P:${f.proteinG}g · C:${f.carbsG}g · F:${f.fatG}g</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-add-fav="${f.id}" class="add-fav-btn px-2.5 py-1.5 rounded-lg bg-[#00b853] hover:bg-[#00a349] text-white text-[11px] font-bold transition-colors">إضافة</button>
+            <button type="button" data-del-fav="${f.id}" class="del-fav-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 transition-colors" title="حذف من المفضلة"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderWaterAndSteps() {
+      const d = ensureDay(state.activeDate);
+      const water = Math.max(0, Number(d.waterGlasses) || 0);
+      const steps = Math.max(0, Number(d.steps) || 0);
+      const wEl = document.getElementById('waterCount');
+      if (wEl) {
+        wEl.textContent = water;
+        document.getElementById('waterLiters').textContent = `${(water * 0.25).toFixed(2).replace(/\.00$/, '')} لتر`;
+        document.getElementById('barWater').style.width = `${Math.min(100, (water / 8) * 100)}%`;
+      }
+      const sEl = document.getElementById('stepsInput');
+      if (sEl) {
+        if (document.activeElement !== sEl) sEl.value = steps;
+        document.getElementById('barSteps').style.width = `${Math.min(100, (steps / 8000) * 100)}%`;
+      }
+    }
+
+    function renderWeeklyStatement(targets) {
+      const badge = document.getElementById('weeklyDaysCountBadge');
+      if (!badge) return;
+      const today = getTodayKey();
+      let loggedDays = 0, adherentDays = 0, totalWithdrawals = 0, netSum = 0;
+      for (let i = 6; i >= 0; i--) {
+        const k = shiftDateKey(today, -i);
+        const dObj = state.days[k];
+        if (dObj && Array.isArray(dObj.transactions) && dObj.transactions.length > 0) {
+          const t = calculateLedgerTotals(dObj.transactions, targets, { ...state.user, rolloverCalories: dObj.rolloverCalories || 0 });
+          if (t.withdrawals > 0) {
+            loggedDays++;
+            totalWithdrawals += t.withdrawals;
+            const dayNet = t.available - t.withdrawals; // positive = under budget (extra deficit/savings), negative = over budget
+            netSum += dayNet;
+            if (t.remaining >= -100) adherentDays++;
+          }
+        }
+      }
+      badge.textContent = `${loggedDays} من 7 أيام مسجلة`;
+      if (loggedDays === 0) {
+        document.getElementById('wkAvgKcal').textContent = '—';
+        document.getElementById('wkAdherence').textContent = '—';
+        document.getElementById('wkNetBalance').textContent = '—';
+        document.getElementById('wkNetBalance').className = 'text-lg sm:text-xl font-extrabold text-[#0b1e3b] tabular-nums mt-0.5';
+        document.getElementById('wkProjectedWeight').textContent = '—';
+        return;
+      }
+      const avg = Math.round(totalWithdrawals / loggedDays);
+      document.getElementById('wkAvgKcal').textContent = `${fmt(avg)} kcal`;
+      document.getElementById('wkAdherence').textContent = `${adherentDays} / ${loggedDays} يوم`;
+      const netEl = document.getElementById('wkNetBalance');
+      if (netSum >= 0) {
+        netEl.textContent = `توفير ${fmt(netSum)}`;
+        netEl.className = 'text-lg sm:text-xl font-extrabold text-[#00a84a] tabular-nums mt-0.5';
+      } else {
+        netEl.textContent = `زيادة ${fmt(Math.abs(netSum))}`;
+        netEl.className = 'text-lg sm:text-xl font-extrabold text-rose-600 tabular-nums mt-0.5';
+      }
+      // Total real energy delta vs TDEE across logged days -> expected weight change
+      const tdeeDelta = totalWithdrawals - (targets.tdee * loggedDays);
+      const kgChange = tdeeDelta / 7700;
+      const projEl = document.getElementById('wkProjectedWeight');
+      projEl.textContent = `${kgChange > 0 ? '+' : ''}${kgChange.toFixed(2)} كجم`;
+      projEl.className = `text-lg sm:text-xl font-extrabold tabular-nums mt-0.5 ${kgChange <= 0 ? 'text-[#00a84a]' : 'text-amber-600'}`;
+    }
+
+    function renderWeightTracker() {
+      const listEl = document.getElementById('weightLogsList');
+      if (!listEl) return;
+      const dateInput = document.getElementById('weightLogDate');
+      if (dateInput && !dateInput.value) dateInput.value = getTodayKey();
+      const logs = Array.isArray(state.weightLogs) ? [...state.weightLogs].sort((a, b) => a.date.localeCompare(b.date)) : [];
+      const badge = document.getElementById('weightLatestBadge');
+      const banner = document.getElementById('weightSyncBanner');
+      const wrap = document.getElementById('weightChartWrap');
+
+      if (logs.length === 0) {
+        badge.textContent = 'لا توجد قراءات بعد';
+        banner.classList.add('hidden');
+        wrap.classList.add('hidden');
+        listEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">سجّل وزنك مرة كل أسبوع لمتابعة التغيّر وتحديث سعراتك تلقائياً.</div>`;
+        return;
+      }
+
+      const latest = logs[logs.length - 1];
+      const first = logs[0];
+      const diff = latest.weightKg - first.weightKg;
+      badge.textContent = logs.length > 1
+        ? `الأخير: ${latest.weightKg} كجم (${diff > 0 ? '+' : ''}${diff.toFixed(1)})`
+        : `الأخير: ${latest.weightKg} كجم`;
+
+      const profileDiff = Math.abs(latest.weightKg - Number(state.user.weightKg || 0));
+      if (profileDiff >= 2) {
+        document.getElementById('weightSyncText').textContent = `وزنك تغيّر عن بيانات حسابك (${state.user.weightKg} ← ${latest.weightKg} كجم).`;
+        document.getElementById('btnApplyWeightToProfile').dataset.newWeight = latest.weightKg;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      listEl.innerHTML = [...logs].reverse().slice(0, 8).map(l => `
+        <div class="py-2 flex items-center justify-between text-xs">
+          <span class="text-slate-500 tabular-nums">${l.date}</span>
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold text-[#0b1e3b] tabular-nums">${l.weightKg} كجم</span>
+            <button type="button" data-del-weight="${l.date}" class="del-weight-btn text-slate-300 hover:text-rose-600 p-0.5 rounded" title="حذف القراءة">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+
+      if (logs.length >= 2 && window.Chart) {
+        wrap.classList.remove('hidden');
+        const dark = isDarkMode();
+        const labels = logs.map(l => l.date.slice(5));
+        const values = logs.map(l => l.weightKg);
+        if (weightChart) {
+          weightChart.data.labels = labels;
+          weightChart.data.datasets[0].data = values;
+          weightChart.options.scales.x.ticks.color = dark ? '#94a3b8' : '#64748b';
+          weightChart.options.scales.y.ticks.color = dark ? '#94a3b8' : '#64748b';
+          weightChart.options.scales.y.grid.color = dark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.2)';
+          weightChart.update();
+        } else {
+          weightChart = new Chart(document.getElementById('weightChart'), {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [{
+                label: 'الوزن (كجم)',
+                data: values,
+                borderColor: '#00b853',
+                backgroundColor: 'rgba(0,184,83,0.12)',
+                fill: true,
+                tension: 0.35,
+                pointRadius: 4,
+                pointBackgroundColor: '#00b853'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: dark ? '#94a3b8' : '#64748b', font: { family: 'Cairo', size: 10 } }, grid: { display: false } },
+                y: { ticks: { color: dark ? '#94a3b8' : '#64748b', font: { family: 'Cairo', size: 10 } }, grid: { color: dark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.2)' } }
+              }
+            }
+          });
+        }
+      } else {
+        wrap.classList.add('hidden');
+      }
     }
 
     function renderWeeklyHistory(targets) {
@@ -1896,7 +2283,10 @@
       renderChart(totals);
       renderRecentTx();
       renderLedgerTable();
+      renderWaterAndSteps();
       renderWeeklyHistory(targets);
+      renderWeeklyStatement(targets);
+      renderWeightTracker();
       updateExerciseAutoCalc();
 
       document.getElementById('outBmr').textContent = fmt(targets.bmr);
@@ -2105,6 +2495,32 @@
 
       // Delegated clicks (Delete TX, Quick Add Food, Delete Custom Food)
       document.body.addEventListener('click', e => {
+        const favTx = e.target.closest('.fav-tx-btn');
+        if (favTx) { toggleFavoriteFromTx(favTx.dataset.favId); return; }
+        const addFav = e.target.closest('.add-fav-btn');
+        if (addFav) {
+          const fav = (state.favorites || []).find(f => f.id === addFav.dataset.addFav);
+          if (fav) {
+            addTransaction({ txType: 'withdrawal', category: fav.category || 'lunch', source: 'manual', title: fav.title, calories: fav.calories, proteinG: fav.proteinG, carbsG: fav.carbsG, fatG: fav.fatG });
+            showToast(`تمت إضافة "${fav.title}"!`);
+            closeActionModal();
+          }
+          return;
+        }
+        const delFav = e.target.closest('.del-fav-btn');
+        if (delFav) {
+          state.favorites = (state.favorites || []).filter(f => f.id !== delFav.dataset.delFav);
+          saveState(); renderFavoritesModal(); renderRecentTx(); renderLedgerTable();
+          showToast('تمت إزالة الوجبة من المفضلة', 'info');
+          return;
+        }
+        const delW = e.target.closest('.del-weight-btn');
+        if (delW) {
+          state.weightLogs = (state.weightLogs || []).filter(w => w.date !== delW.dataset.delWeight);
+          saveState(); renderWeightTracker();
+          showToast('تم حذف قراءة الوزن', 'info');
+          return;
+        }
         const dTx = e.target.closest('.del-tx-btn');
         if (dTx) { const curDay = ensureDay(state.activeDate); curDay.transactions = curDay.transactions.filter(t => t.id !== dTx.dataset.delId); state.transactions = curDay.transactions; saveState(); renderAll(); showToast('تم حذف المعاملة', 'info'); return; }
         const qFood = e.target.closest('.quick-add-food-btn');
@@ -2173,6 +2589,57 @@
       });
       document.getElementById('btnResetProfile').addEventListener('click', () => {
         state.user = { ...DEFAULT_USER }; saveState(); renderAll(); showToast('تم إرجاع بيانات الرياضي الافتراضية');
+      });
+
+      // Water & Steps quick controls
+      document.getElementById('btnWaterPlus').addEventListener('click', () => {
+        const d = ensureDay(state.activeDate);
+        d.waterGlasses = Math.min(20, (d.waterGlasses || 0) + 1);
+        saveState(); renderWaterAndSteps();
+      });
+      document.getElementById('btnWaterMinus').addEventListener('click', () => {
+        const d = ensureDay(state.activeDate);
+        d.waterGlasses = Math.max(0, (d.waterGlasses || 0) - 1);
+        saveState(); renderWaterAndSteps();
+      });
+      document.getElementById('btnStepsPlus').addEventListener('click', () => {
+        const d = ensureDay(state.activeDate);
+        d.steps = Math.min(100000, (d.steps || 0) + 1000);
+        saveState(); renderWaterAndSteps();
+      });
+      document.getElementById('btnStepsMinus').addEventListener('click', () => {
+        const d = ensureDay(state.activeDate);
+        d.steps = Math.max(0, (d.steps || 0) - 1000);
+        saveState(); renderWaterAndSteps();
+      });
+      document.getElementById('stepsInput').addEventListener('input', e => {
+        const d = ensureDay(state.activeDate);
+        d.steps = Math.max(0, Math.min(100000, Number(e.target.value) || 0));
+        saveState();
+        document.getElementById('barSteps').style.width = `${Math.min(100, (d.steps / 8000) * 100)}%`;
+      });
+
+      // Weight tracker form & apply-to-profile button
+      document.getElementById('weightLogForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('weightLogDate').value || getTodayKey();
+        const w = Number(document.getElementById('weightLogValue').value);
+        if (!w || w < 30 || w > 250) return;
+        if (!Array.isArray(state.weightLogs)) state.weightLogs = [];
+        const existingIdx = state.weightLogs.findIndex(l => l.date === date);
+        if (existingIdx >= 0) state.weightLogs[existingIdx].weightKg = Math.round(w * 10) / 10;
+        else state.weightLogs.push({ date, weightKg: Math.round(w * 10) / 10 });
+        document.getElementById('weightLogValue').value = '';
+        saveState(); renderWeightTracker();
+        showToast(`تم تسجيل وزنك: ${w.toFixed(1)} كجم`);
+      });
+      document.getElementById('btnApplyWeightToProfile').addEventListener('click', e => {
+        const nw = Number(e.currentTarget.dataset.newWeight);
+        if (!nw) return;
+        state.user.weightKg = nw;
+        saveState(); renderAll();
+        const t = calculateTargets(state.user);
+        showToast(`تم تحديث وزنك إلى ${nw} كجم ورصيدك اليومي: ${fmt(t.openingCalories)} kcal`);
       });
 
       // Theme toggle on bank card
@@ -2261,16 +2728,45 @@
         reader.readAsText(file);
       });
 
-      // Supabase Invite-Only Auth Gate
+      // Supabase Open Auth Gate (Login, Self-Service Sign-Up & Google OAuth)
       if (isSupabaseConfigured()) {
         sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         const loginScreen = document.getElementById('loginScreen');
         const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
         const loginError = document.getElementById('loginError');
+        const signupError = document.getElementById('signupError');
+        const signupSuccess = document.getElementById('signupSuccess');
+        const authTabLogin = document.getElementById('authTabLogin');
+        const authTabSignup = document.getElementById('authTabSignup');
+        const btnGoogleLogin = document.getElementById('btnGoogleLogin');
         const cloudBox = document.getElementById('cloudAccountBox');
         const cloudEmailEl = document.getElementById('cloudUserEmail');
 
+        const setAuthMode = (mode) => {
+          const isSignup = mode === 'signup';
+          loginForm.classList.toggle('hidden', isSignup);
+          signupForm.classList.toggle('hidden', !isSignup);
+          loginError.classList.add('hidden');
+          signupError.classList.add('hidden');
+          signupSuccess.classList.add('hidden');
+          authTabLogin.className = isSignup
+            ? 'py-2 text-xs font-bold rounded-xl transition-colors text-slate-300 hover:text-white'
+            : 'py-2 text-xs font-bold rounded-xl transition-colors bg-[#00b853] text-white shadow-sm';
+          authTabSignup.className = isSignup
+            ? 'py-2 text-xs font-bold rounded-xl transition-colors bg-[#00b853] text-white shadow-sm'
+            : 'py-2 text-xs font-bold rounded-xl transition-colors text-slate-300 hover:text-white';
+        };
+
+        authTabLogin.addEventListener('click', () => setAuthMode('login'));
+        authTabSignup.addEventListener('click', () => setAuthMode('signup'));
+
         const enterApp = async (user) => {
+          if (currentAuthUser && user && currentAuthUser.id === user.id) {
+            loginScreen.classList.add('hidden');
+            cloudBox.classList.remove('hidden');
+            return;
+          }
           currentAuthUser = user;
           loginScreen.classList.add('hidden');
           cloudBox.classList.remove('hidden');
@@ -2284,6 +2780,12 @@
           loginScreen.classList.remove('hidden');
         };
 
+        const showAuthError = (msg) => {
+          const target = signupForm.classList.contains('hidden') ? loginError : signupError;
+          target.textContent = msg;
+          target.classList.remove('hidden');
+        };
+
         loginForm.addEventListener('submit', async e => {
           e.preventDefault();
           loginError.classList.add('hidden');
@@ -2295,7 +2797,9 @@
             const password = document.getElementById('loginPass').value;
             const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
             if (error || !data?.user) {
-              loginError.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+              loginError.textContent = error?.message?.toLowerCase().includes('email not confirmed')
+                ? 'الحساب لسه مش مفعّل — افتح إيميلك واضغط رابط التفعيل الأول'
+                : 'اسم المستخدم أو كلمة المرور غير صحيحة';
               loginError.classList.remove('hidden');
             } else {
               loginForm.reset();
@@ -2311,6 +2815,84 @@
           }
         });
 
+        signupForm.addEventListener('submit', async e => {
+          e.preventDefault();
+          signupError.classList.add('hidden');
+          signupSuccess.classList.add('hidden');
+          const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+          const password = document.getElementById('signupPass').value;
+          const confirmPass = document.getElementById('signupPassConfirm').value;
+
+          if (password.length < 6) {
+            signupError.textContent = 'كلمة المرور لازم تكون 6 أحرف على الأقل';
+            signupError.classList.remove('hidden');
+            return;
+          }
+          if (password !== confirmPass) {
+            signupError.textContent = 'كلمتا المرور غير متطابقتين';
+            signupError.classList.remove('hidden');
+            return;
+          }
+
+          const btn = document.getElementById('btnSignupSubmit');
+          btn.disabled = true;
+          btn.textContent = 'جاري إنشاء الحساب...';
+          try {
+            const { data, error } = await sbClient.auth.signUp({ email, password });
+            if (error) {
+              const msg = (error.message || '').toLowerCase();
+              if (msg.includes('already registered')) {
+                signupError.textContent = 'الإيميل ده مسجّل بالفعل — جرّب تسجيل الدخول';
+              } else if (msg.includes('signup') && msg.includes('disabled')) {
+                signupError.textContent = 'التسجيل المفتوح غير مفعّل حالياً في إعدادات السيرفر';
+              } else if (msg.includes('password')) {
+                signupError.textContent = 'كلمة المرور ضعيفة، استخدم 6 أحرف أو أكثر';
+              } else {
+                signupError.textContent = 'تعذّر إنشاء الحساب، تأكد من الإيميل وحاول تاني';
+              }
+              signupError.classList.remove('hidden');
+            } else if (data?.session?.user) {
+              signupForm.reset();
+              await enterApp(data.session.user);
+              showToast('أهلاً بيك! تم إنشاء حسابك بنجاح');
+            } else {
+              signupForm.reset();
+              signupSuccess.textContent = 'تم إنشاء الحساب! افتح إيميلك واضغط رابط التفعيل عشان تدخل.';
+              signupSuccess.classList.remove('hidden');
+            }
+          } catch (err) {
+            signupError.textContent = 'تعذّر الاتصال بالسيرفر، حاول مرة أخرى';
+            signupError.classList.remove('hidden');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'إنشاء حساب جديد';
+          }
+        });
+
+        btnGoogleLogin.addEventListener('click', async () => {
+          loginError.classList.add('hidden');
+          signupError.classList.add('hidden');
+          btnGoogleLogin.disabled = true;
+          const originalHTML = btnGoogleLogin.innerHTML;
+          btnGoogleLogin.textContent = 'جاري التحويل إلى Google...';
+          try {
+            const redirectTo = window.location.origin + window.location.pathname;
+            const { error } = await sbClient.auth.signInWithOAuth({
+              provider: 'google',
+              options: { redirectTo }
+            });
+            if (error) {
+              btnGoogleLogin.disabled = false;
+              btnGoogleLogin.innerHTML = originalHTML;
+              showAuthError('تسجيل الدخول بـ Google غير مفعّل حالياً في إعدادات السيرفر');
+            }
+          } catch (err) {
+            btnGoogleLogin.disabled = false;
+            btnGoogleLogin.innerHTML = originalHTML;
+            showAuthError('تعذّر الاتصال بـ Google، حاول مرة أخرى');
+          }
+        });
+
         document.getElementById('btnLogout').addEventListener('click', async () => {
           await sbClient.auth.signOut();
           document.getElementById('onboardingScreen').classList.add('hidden');
@@ -2321,9 +2903,10 @@
             localStorage.removeItem(USER_FOODS_KEY);
           } catch (e) {}
           const today = getTodayKey();
-          state = { user: { ...DEFAULT_USER, onboarded: false }, days: { [today]: { transactions: [], rolloverCalories: 0, closed: false } }, activeDate: today, lastOpenDate: today, transactions: [] };
+          state = { user: { ...DEFAULT_USER, onboarded: false }, days: { [today]: { transactions: [], rolloverCalories: 0, closed: false, waterGlasses: 0, steps: 0 } }, favorites: [], weightLogs: [], activeDate: today, lastOpenDate: today, transactions: [] };
           userFoods = [];
           syncActiveDayReference();
+          setAuthMode('login');
           showLogin();
           showToast('تم تسجيل الخروج', 'info');
         });
@@ -2331,6 +2914,14 @@
         sbClient.auth.getSession().then(({ data }) => {
           if (data?.session?.user) enterApp(data.session.user);
           else showLogin();
+        });
+
+        sbClient.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_IN' && session?.user) {
+            enterApp(session.user);
+          } else if (event === 'SIGNED_OUT') {
+            showLogin();
+          }
         });
       }
 
@@ -2357,7 +2948,9 @@
           onboarded: true
         };
         const today = getTodayKey();
-        state.days = { [today]: { transactions: [], rolloverCalories: 0, closed: false } };
+        state.days = { [today]: { transactions: [], rolloverCalories: 0, closed: false, waterGlasses: 0, steps: 0 } };
+        state.favorites = [];
+        state.weightLogs = [{ date: today, weightKg: Math.round(state.user.weightKg * 10) / 10 }];
         state.activeDate = today;
         state.lastOpenDate = today;
         syncActiveDayReference();
