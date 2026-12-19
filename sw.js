@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cb-pwa-v7';
+const CACHE_NAME = 'cb-pwa-v8';
 const STATIC_ASSETS = ['./icon-192.png', './icon-512.png', './manifest.json'];
 
 self.addEventListener('install', event => {

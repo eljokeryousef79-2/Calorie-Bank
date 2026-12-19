@@ -171,6 +171,17 @@
     <p id="authBootText" class="text-xs font-bold text-slate-300 tracking-wide">جاري تجهيز حسابك...</p>
   </div>
 
+  <!-- Cloud Sync Error Banner (Shows exact Supabase error if cloud read/write fails) -->
+  <div id="cloudErrorBanner" class="hidden fixed top-3 inset-x-3 z-[98] max-w-md mx-auto rounded-2xl bg-rose-950/95 border border-rose-500/60 text-rose-100 p-3 shadow-2xl text-xs leading-relaxed">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div class="font-bold text-rose-300">خطأ في مزامنة السحابة (Supabase):</div>
+        <div id="cloudErrorDetails" dir="ltr" class="font-mono text-[11px] break-all mt-1 text-white"></div>
+      </div>
+      <button type="button" onclick="document.getElementById('cloudErrorBanner').classList.add('hidden')" class="px-2 py-0.5 rounded-lg bg-rose-800/70 hover:bg-rose-700 text-white font-bold shrink-0">×</button>
+    </div>
+  </div>
+
   <!-- Auth Screen: Login, Open Sign-Up & Google OAuth (Active when Supabase keys are configured) -->
   <div id="loginScreen" class="hidden fixed inset-0 z-[100] bg-[#071120] flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-[#0f1f38] border border-slate-700/60 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 text-white">
@@ -1154,8 +1165,21 @@
       try {
         try { localStorage.setItem('calorie_bank_owner_id', currentAuthUser.id); } catch (e) {}
         const { error } = await sbClient.from('user_app_state').upsert(buildCloudPayload(), { onConflict: 'user_id' });
-        return !error;
+        if (error) {
+          console.error('Supabase push error:', error);
+          const banner = document.getElementById('cloudErrorBanner');
+          const details = document.getElementById('cloudErrorDetails');
+          if (banner && details) {
+            details.textContent = `SAVE: [${error.code || 'ERR'}] ${error.message || 'Unknown error'}`;
+            banner.classList.remove('hidden');
+          }
+          return false;
+        }
+        const banner = document.getElementById('cloudErrorBanner');
+        if (banner) banner.classList.add('hidden');
+        return true;
       } catch (e) {
+        console.error('Supabase push exception:', e);
         return false;
       }
     }
@@ -1178,6 +1202,13 @@
 
         // IMPORTANT: On network/server error, DO NOT wipe local state or force onboarding!
         if (error) {
+          console.error('Supabase pull error:', error);
+          const banner = document.getElementById('cloudErrorBanner');
+          const details = document.getElementById('cloudErrorDetails');
+          if (banner && details) {
+            details.textContent = `LOAD: [${error.code || 'ERR'}] ${error.message || 'Unknown error'}`;
+            banner.classList.remove('hidden');
+          }
           let localOwner = null;
           try { localOwner = localStorage.getItem('calorie_bank_owner_id'); } catch (e) {}
           const hasLocalProfile = localOwner === currentAuthUser.id && state && state.user && state.user.onboarded === true;
@@ -1189,10 +1220,12 @@
             showToast('تعذّر تحديث البيانات من السحابة — شغال بالنسخة المحفوظة', 'info');
           } else {
             obScreen.classList.add('hidden');
-            showToast('مشكلة مؤقتة في الاتصال بالسحابة، حاول تاني', 'info');
+            showToast('خطأ في الاتصال بالسحابة — راجع الشريط الأحمر فوق', 'info');
           }
           return;
         }
+        const okBanner = document.getElementById('cloudErrorBanner');
+        if (okBanner) okBanner.classList.add('hidden');
 
         if (data && data.app_data && data.app_data.user) {
           const d = data.app_data;
@@ -1252,7 +1285,13 @@
           obScreen.classList.remove('hidden');
         }
       } catch (e) {
-        // Offline / exception fallback: preserve local onboarded state
+        console.error('Supabase pull exception:', e);
+        const banner = document.getElementById('cloudErrorBanner');
+        const details = document.getElementById('cloudErrorDetails');
+        if (banner && details) {
+          details.textContent = `EX: ${e && e.message ? e.message : String(e)}`;
+          banner.classList.remove('hidden');
+        }
         let localOwner = null;
         try { localOwner = localStorage.getItem('calorie_bank_owner_id'); } catch (err) {}
         if (localOwner === currentAuthUser.id && state && state.user && state.user.onboarded === true) {
