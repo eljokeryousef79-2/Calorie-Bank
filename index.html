@@ -272,6 +272,29 @@
 
       <form id="onboardingForm" class="space-y-3.5 text-right">
         <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">اختر نوع حسابك</label>
+          <input id="obRole" type="hidden" value="user" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-ob-role="user" class="ob-role-btn rounded-2xl p-3 border-2 border-[#00b853] bg-[#00b853]/15 text-right transition-all">
+              <div class="text-sm font-extrabold text-white">مستخدم عادي</div>
+              <div class="text-[11px] text-emerald-200/80 mt-0.5">تابع سعراتك وهدفك</div>
+            </button>
+            <button type="button" data-ob-role="coach" class="ob-role-btn rounded-2xl p-3 border-2 border-slate-600/60 bg-[#132541] text-right transition-all">
+              <div class="text-sm font-extrabold text-white">كوتش / مدرب</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">تابع متدربينك + حسابك</div>
+            </button>
+          </div>
+          <p id="obCoachHint" class="hidden text-[11px] text-emerald-300/90 mt-2 leading-relaxed">
+            هيتعملك كود دعوة خاص وتاب «المتدربين» لمتابعة التزام عملائك — وتقدر تتابع سعراتك الشخصية عادي.
+          </p>
+        </div>
+
+        <div id="obCoachCodeWrap">
+          <label class="block text-xs font-semibold text-slate-300 mb-1">كود الكوتش (اختياري)</label>
+          <input id="obCoachCode" type="text" dir="ltr" placeholder="CB-1234" class="w-full rounded-xl bg-[#132541] border border-slate-600/60 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 uppercase focus:outline-none focus:ring-2 focus:ring-[#00b853]/60" />
+        </div>
+
+        <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">اسمك</label>
           <input id="obName" type="text" required placeholder="مثال: محمد" class="w-full rounded-xl bg-[#132541] border border-slate-600/60 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00b853]/60" />
         </div>
@@ -353,6 +376,9 @@
         </button>
         <button data-tab="catalog" class="tab-btn px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-[#0b1e3b]">
           الأكلات
+        </button>
+        <button id="navCoachBtn" data-tab="coach" class="hidden tab-btn px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-[#0b1e3b]">
+          المتدربين
         </button>
         <button data-tab="settings" class="tab-btn px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-[#0b1e3b]">
           حسابي
@@ -948,8 +974,111 @@
               <div id="outMacrosDetail" class="space-y-1.5 tabular-nums"></div>
             </div>
           </div>
+
+          <!-- Role Switch & Coach Link Card -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70 shadow-xs space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-extrabold text-[#0b1e3b] text-base">نوع الحساب وربط الكوتش</h2>
+              <span id="profileRoleBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">مستخدم عادي</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnSwitchToUser" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-[#0b1e3b] bg-[#0b1e3b] text-white transition-all">
+                مستخدم عادي
+              </button>
+              <button id="btnSwitchToCoach" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-slate-200 text-slate-600 hover:border-[#00b853] transition-all">
+                كوتش / مدرب
+              </button>
+            </div>
+
+            <!-- Coach View inside Profile -->
+            <div id="profileCoachPanel" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold text-emerald-800">كود الدعوة الخاص بيك للمتدربين</div>
+                  <div id="profileCoachCode" dir="ltr" class="font-mono text-lg font-extrabold text-emerald-950 tracking-wider mt-0.5">—</div>
+                </div>
+                <button id="btnCopyCoachCodeProfile" type="button" class="px-3 py-2 rounded-xl bg-[#00b853] hover:bg-[#00a349] text-white text-xs font-bold transition-colors">
+                  نسخ الكود
+                </button>
+              </div>
+              <button id="btnOpenCoachTab" type="button" class="w-full py-2 rounded-xl bg-[#0b1e3b] hover:bg-[#132541] text-white text-xs font-bold transition-colors">
+                فتح لوحة المتدربين
+              </button>
+            </div>
+
+            <!-- Regular User Coach Link Panel -->
+            <div id="profileTraineePanel" class="space-y-2.5">
+              <div id="linkedCoachBox" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold text-emerald-800">مرتبط حالياً مع الكوتش</div>
+                  <div id="linkedCoachInfo" class="text-sm font-extrabold text-emerald-950 mt-0.5"></div>
+                </div>
+                <button id="btnUnlinkCoach" type="button" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition-colors">
+                  فصل
+                </button>
+              </div>
+
+              <div id="linkCoachFormBox" class="flex gap-2">
+                <input id="inpLinkCoachCode" type="text" dir="ltr" placeholder="كود الكوتش: CB-1234" class="flex-1 min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold uppercase focus:outline-none focus:ring-2 focus:ring-[#00b853]/40" />
+                <button id="btnLinkCoach" type="button" class="px-4 py-2.5 rounded-xl bg-[#00b853] hover:bg-[#00a349] text-white text-xs font-bold shrink-0 transition-colors">
+                  ربط بالكوتش
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
+
+    <!-- TAB 5: COACH DASHBOARD (Visible only when role === 'coach') -->
+    <section id="tab-coach" class="hidden max-w-4xl mx-auto space-y-5 fade-in">
+      <div class="bank-card rounded-[28px] p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#00c853]/20 text-emerald-300 border border-[#00c853]/30 text-[11px] font-bold">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+            لوحة تحكم الكوتش
+          </div>
+          <h2 class="text-xl font-extrabold tracking-tight">متابعة التزام المتدربين</h2>
+          <p class="text-xs text-slate-300">ابعت كود الدعوة لمتدربينك عشان يربطوا حسابهم بيك وتظهرلك أرقامهم اليومية فوراً.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="rounded-2xl bg-white/10 border border-white/20 px-4 py-2 text-center">
+            <div class="text-[10px] text-slate-300 font-semibold">كود الدعوة</div>
+            <div id="coachCodeDisplay" dir="ltr" class="font-mono text-base font-extrabold text-[#00e676] tracking-wider">—</div>
+          </div>
+          <button id="btnCopyCoachCode" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#00b853] hover:bg-[#00a349] text-white text-xs font-bold transition-colors flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            نسخ
+          </button>
+          <button id="btnRefreshCoach" type="button" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            تحديث
+          </button>
+        </div>
+      </div>
+
+      <div id="coachSqlNotice" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900 leading-relaxed">
+        <strong>تنبيه سريع:</strong> جداول الكوتش لسه ما اتشغلتش في Supabase. افتح ملف <code>coach_setup.sql</code> من ملف المشروع، انسخ الكود وشغّله مرة واحدة في <strong>Supabase → SQL Editor → Run</strong> عشان لوحة المتدربين تشتغل لايف.
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-xs text-center">
+          <div class="text-[11px] font-semibold text-slate-500">إجمالي المتدربين</div>
+          <div id="coachStatTotal" class="text-2xl font-extrabold text-[#0b1e3b] tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-xs text-center">
+          <div class="text-[11px] font-semibold text-slate-500">نشط اليوم</div>
+          <div id="coachStatActive" class="text-2xl font-extrabold text-[#00a84a] tabular-nums mt-0.5">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-xs text-center">
+          <div class="text-[11px] font-semibold text-slate-500">متوسط الالتزام</div>
+          <div id="coachStatAdherence" class="text-2xl font-extrabold text-sky-600 tabular-nums mt-0.5">—</div>
+        </div>
+      </div>
+
+      <div id="coachTraineesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
   </main>
 
@@ -1481,7 +1610,8 @@
     const DEFAULT_USER = {
       name: '', gender: 'male', age: 25, weightKg: 80, heightCm: 178, bodyFatPct: '',
       activityLevel: 'active', goal: 'cut', goalRateKgPerWeek: 0.5,
-      proteinPerKg: 2.2, allowExerciseDeposits: false, autoRollover: true, rolloverCalories: 0, onboarded: false
+      proteinPerKg: 2.2, allowExerciseDeposits: false, autoRollover: true, rolloverCalories: 0, onboarded: false,
+      role: 'user', coachCode: '', linkedCoachCode: '', linkedCoachName: ''
     };
     const THEME_KEY = 'calorie_bank_theme_v1';
     const isDarkMode = () => document.documentElement.classList.contains('dark');
@@ -2309,6 +2439,316 @@
       }).join('');
     }
 
+    // ==================== Coach / Trainee System ====================
+    function generateCoachCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = 'CB-';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function copyTextSafe(text, okMsg = 'تم النسخ بنجاح') {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(okMsg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    async function ensureCoachProfile() {
+      if (!sbClient || !currentAuthUser) return true;
+      if (!state.user.coachCode) state.user.coachCode = generateCoachCode();
+      try {
+        const { error } = await sbClient.from('coach_profiles').upsert({
+          user_id: currentAuthUser.id,
+          coach_code: state.user.coachCode.toUpperCase(),
+          display_name: state.user.name || (currentAuthUser.email || '').replace(`@${DEFAULT_LOGIN_DOMAIN}`, '')
+        }, { onConflict: 'user_id' });
+        if (error) {
+          console.error('coach_profiles upsert error:', error);
+          const notice = document.getElementById('coachSqlNotice');
+          if (notice) notice.classList.remove('hidden');
+          return false;
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function linkTraineeToCoach(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      if (!code) { showToast('اكتب كود الكوتش الأول', 'info'); return false; }
+      if (!sbClient || !currentAuthUser) { showToast('سجّل دخولك الأول للربط بالكوتش', 'info'); return false; }
+      try {
+        const { data: coach, error: cErr } = await sbClient
+          .from('coach_profiles')
+          .select('user_id, coach_code, display_name')
+          .eq('coach_code', code)
+          .maybeSingle();
+        if (cErr) {
+          console.error('lookup coach error:', cErr);
+          showToast('تأكد من تشغيل coach_setup.sql في Supabase الأول', 'error');
+          return false;
+        }
+        if (!coach) {
+          showToast('كود الكوتش غير موجود، تأكد من الكود وحاول تاني', 'error');
+          return false;
+        }
+        if (coach.user_id === currentAuthUser.id) {
+          showToast('مينفعش تربط حسابك بنفسك', 'info');
+          return false;
+        }
+        const { error: lErr } = await sbClient.from('coach_links').upsert({
+          coach_id: coach.user_id,
+          trainee_id: currentAuthUser.id,
+          trainee_name: state.user.name || (currentAuthUser.email || '').replace(`@${DEFAULT_LOGIN_DOMAIN}`, ''),
+          trainee_email: currentAuthUser.email || '',
+          status: 'active'
+        }, { onConflict: 'coach_id,trainee_id' });
+        if (lErr) {
+          console.error('coach_links upsert error:', lErr);
+          showToast('تعذّر الربط بالكوتش حالياً', 'error');
+          return false;
+        }
+        state.user.linkedCoachCode = coach.coach_code;
+        state.user.linkedCoachName = coach.display_name || coach.coach_code;
+        saveStateLocalOnly();
+        await pushCloudStateNow();
+        updateRoleUI();
+        showToast(`تم الربط مع الكوتش ${state.user.linkedCoachName} بنجاح!`);
+        return true;
+      } catch (e) {
+        showToast('تعذّر الاتصال بالسيرفر', 'error');
+        return false;
+      }
+    }
+
+    async function unlinkTraineeCoach() {
+      if (!sbClient || !currentAuthUser) return;
+      try {
+        await sbClient.from('coach_links')
+          .delete()
+          .eq('trainee_id', currentAuthUser.id);
+      } catch (e) {}
+      state.user.linkedCoachCode = '';
+      state.user.linkedCoachName = '';
+      saveStateLocalOnly();
+      await pushCloudStateNow();
+      updateRoleUI();
+      showToast('تم فصل الكوتش من حسابك', 'info');
+    }
+
+    function updateRoleUI() {
+      const isCoach = state.user.role === 'coach';
+      const navCoachBtn = document.getElementById('navCoachBtn');
+      if (navCoachBtn) navCoachBtn.classList.toggle('hidden', !isCoach);
+
+      const badge = document.getElementById('profileRoleBadge');
+      if (badge) {
+        badge.textContent = isCoach ? 'كوتش / مدرب' : 'مستخدم عادي';
+        badge.className = isCoach
+          ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+          : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700';
+      }
+
+      const btnUser = document.getElementById('btnSwitchToUser');
+      const btnCoach = document.getElementById('btnSwitchToCoach');
+      if (btnUser && btnCoach) {
+        btnUser.className = !isCoach
+          ? 'py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-[#0b1e3b] bg-[#0b1e3b] text-white transition-all'
+          : 'py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-slate-200 text-slate-600 hover:border-[#0b1e3b] transition-all';
+        btnCoach.className = isCoach
+          ? 'py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-[#00b853] bg-[#00b853] text-white transition-all'
+          : 'py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-slate-200 text-slate-600 hover:border-[#00b853] transition-all';
+      }
+
+      const coachPanel = document.getElementById('profileCoachPanel');
+      const traineePanel = document.getElementById('profileTraineePanel');
+      if (coachPanel) coachPanel.classList.toggle('hidden', !isCoach);
+      if (traineePanel) traineePanel.classList.toggle('hidden', isCoach);
+
+      const codeEl = document.getElementById('profileCoachCode');
+      const dashCodeEl = document.getElementById('coachCodeDisplay');
+      const code = state.user.coachCode || '—';
+      if (codeEl) codeEl.textContent = code;
+      if (dashCodeEl) dashCodeEl.textContent = code;
+
+      const linkedBox = document.getElementById('linkedCoachBox');
+      const linkForm = document.getElementById('linkCoachFormBox');
+      const linkedInfo = document.getElementById('linkedCoachInfo');
+      if (state.user.linkedCoachCode) {
+        if (linkedBox) linkedBox.classList.remove('hidden');
+        if (linkForm) linkForm.classList.add('hidden');
+        if (linkedInfo) linkedInfo.textContent = `${state.user.linkedCoachName || 'كوتش'} (${state.user.linkedCoachCode})`;
+      } else {
+        if (linkedBox) linkedBox.classList.add('hidden');
+        if (linkForm) linkForm.classList.remove('hidden');
+      }
+    }
+
+    async function loadCoachDashboard() {
+      const listEl = document.getElementById('coachTraineesList');
+      const noticeEl = document.getElementById('coachSqlNotice');
+      if (!listEl) return;
+      if (!sbClient || !currentAuthUser) {
+        listEl.innerHTML = '<div class="md:col-span-2 bg-white rounded-3xl p-8 border border-slate-200/70 text-center text-sm text-slate-500">سجّل دخولك عشان تشوف متدربينك.</div>';
+        return;
+      }
+      if (!state.user.coachCode) {
+        state.user.coachCode = generateCoachCode();
+        saveStateLocalOnly();
+        pushCloudStateNow();
+      }
+      await ensureCoachProfile();
+      updateRoleUI();
+
+      listEl.innerHTML = '<div class="md:col-span-2 bg-white rounded-3xl p-8 border border-slate-200/70 text-center text-xs font-bold text-slate-500">جاري تحميل بيانات المتدربين...</div>';
+      try {
+        const { data: links, error: lErr } = await sbClient
+          .from('coach_links')
+          .select('id, trainee_id, trainee_name, trainee_email, created_at')
+          .eq('coach_id', currentAuthUser.id)
+          .eq('status', 'active');
+        if (lErr) {
+          console.error('load coach_links error:', lErr);
+          if (noticeEl) noticeEl.classList.remove('hidden');
+          listEl.innerHTML = '<div class="md:col-span-2 bg-white rounded-3xl p-8 border border-slate-200/70 text-center text-xs text-rose-600 font-bold">تعذّر تحميل القائمة — تأكد من تشغيل ملف coach_setup.sql في Supabase.</div>';
+          return;
+        }
+        if (noticeEl) noticeEl.classList.add('hidden');
+
+        if (!links || links.length === 0) {
+          document.getElementById('coachStatTotal').textContent = '0';
+          document.getElementById('coachStatActive').textContent = '0';
+          document.getElementById('coachStatAdherence').textContent = '—';
+          listEl.innerHTML = `
+            <div class="md:col-span-2 bg-white rounded-3xl p-8 border border-slate-200/70 text-center space-y-2">
+              <div class="text-sm font-extrabold text-[#0b1e3b]">لسه مفيش متدربين مرتبطين بيك</div>
+              <p class="text-xs text-slate-500">ابعت الكود <strong dir="ltr" class="font-mono text-[#00a84a]">${escapeHtml(state.user.coachCode)}</strong> لمتدربينك عشان يدخلوه في حسابهم ويظهروا هنا فوراً.</p>
+            </div>`;
+          return;
+        }
+
+        const ids = links.map(l => l.trainee_id);
+        const { data: states } = await sbClient
+          .from('user_app_state')
+          .select('user_id, app_data, updated_at')
+          .in('user_id', ids);
+
+        const stateMap = {};
+        (states || []).forEach(r => { stateMap[r.user_id] = r; });
+
+        const today = getTodayKey();
+        let activeCount = 0;
+        let adherenceSum = 0;
+        let adherenceCount = 0;
+
+        const cardsHtml = links.map(link => {
+          const row = stateMap[link.trainee_id];
+          const appData = row && row.app_data ? row.app_data : null;
+          const u = appData && appData.user ? { ...DEFAULT_USER, ...appData.user } : null;
+          const tName = escapeHtml((u && u.name) || link.trainee_name || (link.trainee_email || '').replace(`@${DEFAULT_LOGIN_DOMAIN}`, '') || 'متدرب');
+          if (!u) {
+            return `
+              <div class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs space-y-2">
+                <div class="flex items-center justify-between">
+                  <div class="font-extrabold text-[#0b1e3b] text-sm">${tName}</div>
+                  <button type="button" data-unlink-trainee="${escapeHtml(link.id)}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100">فصل</button>
+                </div>
+                <div class="text-xs text-slate-400">لم يبدأ تسجيل بياناته بعد.</div>
+              </div>`;
+          }
+
+          const targets = calculateTargets(u);
+          const dayObj = (appData.days && appData.days[today]) ? appData.days[today] : null;
+          const txs = (dayObj && Array.isArray(dayObj.transactions)) ? dayObj.transactions : [];
+          const totals = calculateLedgerTotals(txs, targets, { ...u, rolloverCalories: dayObj?.rolloverCalories || 0 });
+          const consumed = totals.totalWithdrawals || 0;
+          const target = Math.max(1, totals.opening || targets.openingCalories || 1);
+          const pct = Math.min(100, Math.round((consumed / target) * 100));
+          const hasTodayLog = txs.length > 0 || (dayObj?.waterGlasses || 0) > 0 || (dayObj?.steps || 0) > 0;
+          if (hasTodayLog) activeCount++;
+          const adPct = Math.min(100, Math.round(100 - Math.min(100, Math.abs(consumed - target) / target * 100)));
+          if (txs.length > 0) { adherenceSum += adPct; adherenceCount++; }
+
+          const goalCls = u.goal === 'bulk' ? 'bg-amber-100 text-amber-800'
+            : u.goal === 'maintain' ? 'bg-sky-100 text-sky-800'
+            : 'bg-emerald-100 text-emerald-800';
+          const goalTxt = u.goal === 'bulk' ? 'تضخيم' : u.goal === 'maintain' ? 'ثبات' : 'تنشيف';
+          const barCls = consumed > target * 1.05 ? 'bg-rose-500' : 'bg-[#00b853]';
+
+          return `
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-extrabold text-[#0b1e3b] text-sm">${tName}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${goalCls}">${goalTxt}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-0.5 tabular-nums">${u.weightKg} كجم · هدف البروتين ${fmt(targets.protein)} جم</div>
+                </div>
+                <button type="button" data-unlink-trainee="${escapeHtml(link.id)}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors">فصل</button>
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-bold tabular-nums">
+                  <span class="text-slate-600">سعرات اليوم</span>
+                  <span class="text-[#0b1e3b]">${fmt(consumed)} / ${fmt(target)} kcal</span>
+                </div>
+                <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full ${barCls} transition-all" style="width:${pct}%"></div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center text-[11px] tabular-nums">
+                <div class="rounded-xl bg-slate-50 p-2">
+                  <div class="text-slate-400">بروتين</div>
+                  <div class="font-extrabold text-[#0b1e3b]">${fmt(totals.protein)}جم</div>
+                </div>
+                <div class="rounded-xl bg-slate-50 p-2">
+                  <div class="text-slate-400">مياه</div>
+                  <div class="font-extrabold text-sky-600">${dayObj?.waterGlasses || 0} كوب</div>
+                </div>
+                <div class="rounded-xl bg-slate-50 p-2">
+                  <div class="text-slate-400">خطوات</div>
+                  <div class="font-extrabold text-emerald-700">${fmt(dayObj?.steps || 0)}</div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        document.getElementById('coachStatTotal').textContent = String(links.length);
+        document.getElementById('coachStatActive').textContent = String(activeCount);
+        document.getElementById('coachStatAdherence').textContent = adherenceCount > 0 ? `${Math.round(adherenceSum / adherenceCount)}%` : '—';
+        listEl.innerHTML = cardsHtml;
+
+        listEl.querySelectorAll('[data-unlink-trainee]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const linkId = btn.dataset.unlinkTrainee;
+            await sbClient.from('coach_links').delete().eq('id', linkId);
+            showToast('تم فصل المتدرب', 'info');
+            loadCoachDashboard();
+          });
+        });
+      } catch (e) {
+        console.error('loadCoachDashboard error:', e);
+        listEl.innerHTML = '<div class="md:col-span-2 bg-white rounded-3xl p-8 border border-slate-200/70 text-center text-xs text-rose-600 font-bold">تعذّر الاتصال بالسيرفر، حاول تاني.</div>';
+      }
+    }
+
     function renderAll() {
       syncActiveDayReference();
       const dayObj = ensureDay(state.activeDate);
@@ -2383,6 +2823,7 @@
       renderWeeklyHistory(targets);
       renderWeeklyStatement(targets);
       renderWeightTracker();
+      updateRoleUI();
       updateExerciseAutoCalc();
 
       document.getElementById('outBmr').textContent = fmt(targets.bmr);
@@ -2445,7 +2886,8 @@
               active ? 'font-bold bg-[#0b1e3b] text-white shadow-xs' : 'font-semibold text-slate-600 hover:text-[#0b1e3b]'
             }`;
           });
-          ['dashboard', 'ledger', 'catalog', 'settings'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target));
+          ['dashboard', 'ledger', 'catalog', 'coach', 'settings'].forEach(t => { const el = document.getElementById(`tab-${t}`); if (el) el.classList.toggle('hidden', t !== target); });
+          if (target === 'coach') loadCoachDashboard();
           if (target === 'ledger' && macroChart) setTimeout(() => macroChart.resize(), 40);
           if (target === 'catalog') renderCatalogExplorer();
         });
@@ -3056,9 +3498,68 @@
         if (bootOverlay) bootOverlay.classList.add('hidden');
       }
 
+      // Onboarding Role Selector buttons
+      document.querySelectorAll('.ob-role-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const role = btn.dataset.obRole;
+          document.getElementById('obRole').value = role;
+          document.querySelectorAll('.ob-role-btn').forEach(b => {
+            const active = b.dataset.obRole === role;
+            b.className = active
+              ? 'ob-role-btn rounded-2xl p-3 border-2 border-[#00b853] bg-[#00b853]/15 text-right transition-all'
+              : 'ob-role-btn rounded-2xl p-3 border-2 border-slate-600/60 bg-[#132541] text-right transition-all';
+          });
+          document.getElementById('obCoachHint').classList.toggle('hidden', role !== 'coach');
+          document.getElementById('obCoachCodeWrap').classList.toggle('hidden', role === 'coach');
+        });
+      });
+
+      // Profile Role Switching & Coach Linking Listeners
+      document.getElementById('btnSwitchToUser').addEventListener('click', async () => {
+        if (state.user.role === 'user') return;
+        state.user.role = 'user';
+        saveStateLocalOnly();
+        if (sbClient && currentAuthUser) await pushCloudStateNow();
+        updateRoleUI();
+        // Switch away from coach tab if currently active
+        const coachSec = document.getElementById('tab-coach');
+        if (coachSec && !coachSec.classList.contains('hidden')) {
+          document.querySelector('[data-tab="settings"]').click();
+        }
+        showToast('تم تحويل الحساب إلى مستخدم عادي', 'info');
+      });
+
+      document.getElementById('btnSwitchToCoach').addEventListener('click', async () => {
+        state.user.role = 'coach';
+        if (!state.user.coachCode) state.user.coachCode = generateCoachCode();
+        saveStateLocalOnly();
+        if (sbClient && currentAuthUser) {
+          await pushCloudStateNow();
+          await ensureCoachProfile();
+        }
+        updateRoleUI();
+        showToast(`أهلاً كوتش! كود دعوتك: ${state.user.coachCode}`);
+      });
+
+      document.getElementById('btnCopyCoachCode').addEventListener('click', () => copyTextSafe(state.user.coachCode, 'تم نسخ كود الكوتش!'));
+      document.getElementById('btnCopyCoachCodeProfile').addEventListener('click', () => copyTextSafe(state.user.coachCode, 'تم نسخ كود الكوتش!'));
+      document.getElementById('btnRefreshCoach').addEventListener('click', () => loadCoachDashboard());
+      document.getElementById('btnOpenCoachTab').addEventListener('click', () => {
+        const navBtn = document.getElementById('navCoachBtn');
+        if (navBtn) navBtn.click();
+      });
+      document.getElementById('btnLinkCoach').addEventListener('click', async () => {
+        const inp = document.getElementById('inpLinkCoachCode');
+        const ok = await linkTraineeToCoach(inp.value);
+        if (ok) inp.value = '';
+      });
+      document.getElementById('btnUnlinkCoach').addEventListener('click', () => unlinkTraineeCoach());
+
       // First-Time Onboarding Form submit
-      document.getElementById('onboardingForm').addEventListener('submit', e => {
+      document.getElementById('onboardingForm').addEventListener('submit', async e => {
         e.preventDefault();
+        const role = document.getElementById('obRole').value === 'coach' ? 'coach' : 'user';
+        const obCoachCode = document.getElementById('obCoachCode').value.trim().toUpperCase();
         const goal = document.getElementById('obGoal').value;
         const bfRaw = document.getElementById('obBodyFat').value.trim();
         state.user = {
@@ -3076,7 +3577,11 @@
           allowExerciseDeposits: false,
           autoRollover: true,
           rolloverCalories: 0,
-          onboarded: true
+          onboarded: true,
+          role,
+          coachCode: role === 'coach' ? generateCoachCode() : '',
+          linkedCoachCode: '',
+          linkedCoachName: ''
         };
         const today = getTodayKey();
         state.days = { [today]: { transactions: [], rolloverCalories: 0, closed: false, waterGlasses: 0, steps: 0 } };
@@ -3087,12 +3592,19 @@
         syncActiveDayReference();
         saveStateLocalOnly();
         if (sbClient && currentAuthUser) {
-          pushCloudStateNow();
+          await pushCloudStateNow();
+          if (role === 'coach') {
+            await ensureCoachProfile();
+          } else if (obCoachCode) {
+            await linkTraineeToCoach(obCoachCode);
+          }
         }
         renderAll();
         document.getElementById('onboardingScreen').classList.add('hidden');
         const t = calculateTargets(state.user);
-        showToast(`أهلاً بيك يا ${state.user.name}! رصيدك اليومي: ${fmt(t.openingCalories)} kcal`);
+        showToast(role === 'coach'
+          ? `أهلاً كوتش ${state.user.name}! كود دعوتك: ${state.user.coachCode}`
+          : `أهلاً بيك يا ${state.user.name}! رصيدك اليومي: ${fmt(t.openingCalories)} kcal`);
       });
 
       // PWA Service Worker & Native Install Prompt
