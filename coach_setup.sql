@@ -84,3 +84,9 @@ GRANT USAGE ON SCHEMA public TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.coach_profiles TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.coach_links TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.user_app_state TO authenticated;
+
+-- 5. أعمدة التوجيهات والملاحظات من الكوتش للمتدرب
+ALTER TABLE public.coach_links
+  ADD COLUMN IF NOT EXISTS coach_note TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS coach_note_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS coach_note_read BOOLEAN NOT NULL DEFAULT false;

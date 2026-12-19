@@ -396,6 +396,27 @@
         <div id="safetyBannerText"></div>
       </div>
 
+      <!-- Coach Guidance Card (Only shown to trainee when there is an unread note) -->
+      <div id="coachNoteCard" class="hidden rounded-2xl border border-emerald-200/90 bg-emerald-50/90 px-4 py-3.5 text-emerald-950 shadow-xs space-y-2">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-[#00b853] text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="message-square-text" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="coachNoteSender" class="text-xs font-extrabold text-emerald-900">توجيه الكوتش</span>
+                <span id="coachNoteTime" class="text-[10px] font-semibold text-emerald-700/80"></span>
+              </div>
+              <p id="coachNoteBody" class="text-xs sm:text-sm text-emerald-950 mt-1 leading-relaxed whitespace-pre-line"></p>
+            </div>
+          </div>
+          <button id="btnDismissCoachNote" type="button" class="px-3 py-1.5 rounded-xl bg-[#00b853] hover:bg-[#00a349] text-white text-[11px] font-bold shrink-0 transition-colors">
+            تمام
+          </button>
+        </div>
+      </div>
+
       <!-- Date Switcher Bar (Multi-day Ledger Navigation) -->
       <div class="flex items-center justify-between gap-2 bg-white rounded-2xl px-3 py-2 border border-slate-200/70 shadow-xs">
         <button id="btnPrevDay" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center text-[#0b1e3b] transition-colors" title="اليوم السابق">
@@ -1009,14 +1030,23 @@
 
             <!-- Regular User Coach Link Panel -->
             <div id="profileTraineePanel" class="space-y-2.5">
-              <div id="linkedCoachBox" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3.5 flex items-center justify-between gap-2">
-                <div>
-                  <div class="text-[11px] font-bold text-emerald-800">مرتبط حالياً مع الكوتش</div>
-                  <div id="linkedCoachInfo" class="text-sm font-extrabold text-emerald-950 mt-0.5"></div>
+              <div id="linkedCoachBox" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[11px] font-bold text-emerald-800">مشترك حالياً مع الكوتش</div>
+                    <div id="linkedCoachInfo" class="text-sm font-extrabold text-emerald-950 mt-0.5"></div>
+                  </div>
+                  <button id="btnUnlinkCoach" type="button" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition-colors">
+                    فصل
+                  </button>
                 </div>
-                <button id="btnUnlinkCoach" type="button" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition-colors">
-                  فصل
-                </button>
+                <div id="profileCoachNoteWrap" class="hidden rounded-xl bg-white/80 border border-emerald-200/70 p-2.5 text-xs space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-emerald-800">آخر توجيه من الكوتش</span>
+                    <span id="profileCoachNoteTime" class="text-[10px] text-slate-400"></span>
+                  </div>
+                  <p id="profileCoachNoteText" class="text-slate-700 leading-relaxed whitespace-pre-line"></p>
+                </div>
               </div>
 
               <div id="linkCoachFormBox" class="flex gap-2">
@@ -1081,6 +1111,68 @@
       <div id="coachTraineesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
   </main>
+
+  <!-- Coach Trainee Detail Modal (Meals + Weight Chart + Send Note) -->
+  <div id="traineeDetailModal" class="hidden fixed inset-0 z-50 bg-[#0b1e3b]/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+    <div class="sheet-enter bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 id="tdmName" class="font-extrabold text-[#0b1e3b] text-base">المتدرب</h3>
+            <span id="tdmGoalBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">تنشيف</span>
+          </div>
+          <p id="tdmMeta" class="text-[11px] text-slate-500 mt-0.5 tabular-nums"></p>
+        </div>
+        <button id="btnCloseTraineeModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Today Summary Strip -->
+      <div class="grid grid-cols-3 gap-2 text-center text-[11px] tabular-nums">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-2.5">
+          <div class="text-slate-400">سعرات اليوم</div>
+          <div id="tdmCalories" class="font-extrabold text-[#0b1e3b] mt-0.5">—</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-2.5">
+          <div class="text-slate-400">البروتين</div>
+          <div id="tdmProtein" class="font-extrabold text-emerald-700 mt-0.5">—</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-2.5">
+          <div class="text-slate-400">مياه / خطوات</div>
+          <div id="tdmWaterSteps" class="font-extrabold text-sky-600 mt-0.5">—</div>
+        </div>
+      </div>
+
+      <!-- Weekly Weight Chart -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-extrabold text-[#0b1e3b]">تطوّر الوزن</div>
+        <div class="relative h-44 rounded-2xl bg-slate-50 border border-slate-200/70 p-2">
+          <canvas id="traineeWeightChart"></canvas>
+          <div id="tdmNoWeight" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400">لم يسجّل قراءات وزن بعد</div>
+        </div>
+      </div>
+
+      <!-- Today's Meals & Exercises -->
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold text-[#0b1e3b]">وجبات وتمارين اليوم</div>
+        <div id="tdmMealsList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <!-- Send Coach Guidance Note -->
+      <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/80 p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="inpCoachNote" class="text-xs font-extrabold text-emerald-900">إرسال توجيه / ملاحظة للمتدرب</label>
+          <span id="tdmLastNoteStatus" class="text-[10px] font-semibold text-emerald-700"></span>
+        </div>
+        <textarea id="inpCoachNote" rows="2" placeholder="مثال: ممتاز التزامك اليوم! زوّد البروتين 20 جم في العشاء..." class="w-full rounded-xl bg-white border border-emerald-200 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00b853]/40 resize-none"></textarea>
+        <button id="btnSendCoachNote" type="button" class="w-full py-2.5 rounded-xl bg-[#00b853] hover:bg-[#00a349] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          إرسال التوجيه للمتدرب
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Focused Action Modal / Bottom Sheet (Clean Pop-up Entry) -->
   <div id="actionModal" class="hidden fixed inset-0 z-50 bg-[#0b1e3b]/55 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
@@ -1377,8 +1469,12 @@
           syncActiveDayReference();
           saveStateLocalOnly();
           renderAll();
-          if (isOnboarded) obScreen.classList.add('hidden');
-          else obScreen.classList.remove('hidden');
+          if (isOnboarded) {
+            obScreen.classList.add('hidden');
+            fetchTraineeCoachNote();
+          } else {
+            obScreen.classList.remove('hidden');
+          }
         } else {
           // Confirmed by Supabase: NO row exists for this user yet!
           // Guard: if this SAME user already has onboarded local data (e.g. saved right before app closed), sync it up instead of wiping!
@@ -2599,6 +2695,159 @@
       }
     }
 
+    let coachTraineeCache = {};
+    let activeCoachLinkId = null;
+    let traineeWeightChartInst = null;
+
+    function formatShortNoteTime(iso) {
+      if (!iso) return '';
+      try {
+        return new Date(iso).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function fetchTraineeCoachNote() {
+      const card = document.getElementById('coachNoteCard');
+      const wrap = document.getElementById('profileCoachNoteWrap');
+      if (!sbClient || !currentAuthUser || state.user.role === 'coach' || !state.user.linkedCoachCode) {
+        if (card) card.classList.add('hidden');
+        if (wrap) wrap.classList.add('hidden');
+        return;
+      }
+      try {
+        const { data, error } = await sbClient
+          .from('coach_links')
+          .select('id, coach_note, coach_note_at, coach_note_read')
+          .eq('trainee_id', currentAuthUser.id)
+          .eq('status', 'active')
+          .maybeSingle();
+        if (error || !data || !data.coach_note) {
+          if (card) card.classList.add('hidden');
+          if (wrap) wrap.classList.add('hidden');
+          return;
+        }
+        const timeStr = formatShortNoteTime(data.coach_note_at);
+        if (wrap) {
+          document.getElementById('profileCoachNoteText').textContent = data.coach_note;
+          document.getElementById('profileCoachNoteTime').textContent = timeStr;
+          wrap.classList.remove('hidden');
+        }
+        if (card) {
+          if (data.coach_note_read) {
+            card.classList.add('hidden');
+          } else {
+            card.dataset.linkId = data.id;
+            document.getElementById('coachNoteSender').textContent = `توجيه الكوتش ${state.user.linkedCoachName || ''}`.trim();
+            document.getElementById('coachNoteTime').textContent = timeStr ? `· ${timeStr}` : '';
+            document.getElementById('coachNoteBody').textContent = data.coach_note;
+            card.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+          }
+        }
+      } catch (e) {
+        // Ignore if columns not migrated yet
+      }
+    }
+
+    function openTraineeDetailModal(linkId) {
+      const item = coachTraineeCache[linkId];
+      if (!item) return;
+      activeCoachLinkId = linkId;
+      const { link, u, targets, totals, dayObj, txs, weightLogs } = item;
+      const tName = (u && u.name) || link.trainee_name || (link.trainee_email || '').replace(`@${DEFAULT_LOGIN_DOMAIN}`, '') || 'متدرب';
+      document.getElementById('tdmName').textContent = tName;
+
+      const badge = document.getElementById('tdmGoalBadge');
+      if (u) {
+        badge.textContent = u.goal === 'bulk' ? 'تضخيم' : u.goal === 'maintain' ? 'ثبات' : 'تنشيف';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' + (
+          u.goal === 'bulk' ? 'bg-amber-100 text-amber-800'
+          : u.goal === 'maintain' ? 'bg-sky-100 text-sky-800'
+          : 'bg-emerald-100 text-emerald-800'
+        );
+        document.getElementById('tdmMeta').textContent = `${u.weightKg} كجم · ${u.heightCm} سم · هدف السعرات ${fmt(targets.openingCalories)} kcal`;
+        const consumed = totals.totalWithdrawals || 0;
+        const target = totals.opening || targets.openingCalories || 0;
+        document.getElementById('tdmCalories').textContent = `${fmt(consumed)} / ${fmt(target)}`;
+        document.getElementById('tdmProtein').textContent = `${fmt(totals.protein)} / ${fmt(targets.protein)}جم`;
+        document.getElementById('tdmWaterSteps').textContent = `${dayObj?.waterGlasses || 0} كوب · ${fmt(dayObj?.steps || 0)}`;
+      } else {
+        badge.textContent = 'جديد';
+        document.getElementById('tdmMeta').textContent = 'لم يكمل بياناته بعد';
+        document.getElementById('tdmCalories').textContent = '—';
+        document.getElementById('tdmProtein').textContent = '—';
+        document.getElementById('tdmWaterSteps').textContent = '—';
+      }
+
+      // Meals list
+      const mealsEl = document.getElementById('tdmMealsList');
+      if (!txs || txs.length === 0) {
+        mealsEl.innerHTML = '<div class="rounded-xl bg-slate-50 p-3 text-center text-xs text-slate-400">مفيش وجبات أو تمارين مسجلة النهاردة.</div>';
+      } else {
+        mealsEl.innerHTML = txs.map(t => {
+          const isEx = t.type === 'deposit';
+          const kcal = Math.round(Number(t.calories) || 0);
+          return `<div class="rounded-xl bg-slate-50 border border-slate-200/70 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-[#0b1e3b] truncate">${escapeHtml(t.name || t.title || (isEx ? 'تمرين' : 'وجبة'))}</div>
+              ${isEx ? '' : `<div class="text-[10px] text-slate-400 tabular-nums">P ${Math.round(t.protein || 0)} · C ${Math.round(t.carbs || 0)} · F ${Math.round(t.fat || 0)}</div>`}
+            </div>
+            <div class="font-extrabold tabular-nums shrink-0 ${isEx ? 'text-emerald-600' : 'text-rose-600'}">${isEx ? '+' : '-'}${fmt(kcal)}</div>
+          </div>`;
+        }).join('');
+      }
+
+      // Weight chart
+      const noW = document.getElementById('tdmNoWeight');
+      const canvas = document.getElementById('traineeWeightChart');
+      if (traineeWeightChartInst) { traineeWeightChartInst.destroy(); traineeWeightChartInst = null; }
+      const logs = Array.isArray(weightLogs) ? [...weightLogs].sort((a, b) => a.date.localeCompare(b.date)).slice(-12) : [];
+      if (logs.length === 0 || !window.Chart) {
+        noW.classList.remove('hidden');
+      } else {
+        noW.classList.add('hidden');
+        traineeWeightChartInst = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: logs.map(l => l.date.slice(5)),
+            datasets: [{
+              label: 'الوزن (كجم)',
+              data: logs.map(l => Number(l.weightKg)),
+              borderColor: '#00b853',
+              backgroundColor: 'rgba(0, 184, 83, 0.12)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 3.5,
+              pointBackgroundColor: '#0b1e3b'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { font: { size: 10 } }, grid: { display: false } },
+              y: { ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      document.getElementById('inpCoachNote').value = link.coach_note || '';
+      const statusEl = document.getElementById('tdmLastNoteStatus');
+      if (link.coach_note) {
+        statusEl.textContent = link.coach_note_read ? 'تمت قراءتها ✓' : 'أُرسلت (لم تُقرأ بعد)';
+      } else {
+        statusEl.textContent = '';
+      }
+
+      document.getElementById('traineeDetailModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
     async function loadCoachDashboard() {
       const listEl = document.getElementById('coachTraineesList');
       const noticeEl = document.getElementById('coachSqlNotice');
@@ -2619,7 +2868,7 @@
       try {
         const { data: links, error: lErr } = await sbClient
           .from('coach_links')
-          .select('id, trainee_id, trainee_name, trainee_email, created_at')
+          .select('id, trainee_id, trainee_name, trainee_email, created_at, coach_note, coach_note_at, coach_note_read')
           .eq('coach_id', currentAuthUser.id)
           .eq('status', 'active');
         if (lErr) {
@@ -2650,6 +2899,7 @@
 
         const stateMap = {};
         (states || []).forEach(r => { stateMap[r.user_id] = r; });
+        coachTraineeCache = {};
 
         const today = getTodayKey();
         let activeCount = 0;
@@ -2662,8 +2912,9 @@
           const u = appData && appData.user ? { ...DEFAULT_USER, ...appData.user } : null;
           const tName = escapeHtml((u && u.name) || link.trainee_name || (link.trainee_email || '').replace(`@${DEFAULT_LOGIN_DOMAIN}`, '') || 'متدرب');
           if (!u) {
+            coachTraineeCache[link.id] = { link, u: null, targets: null, totals: null, dayObj: null, txs: [], weightLogs: [] };
             return `
-              <div class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs space-y-2">
+              <div data-open-trainee="${escapeHtml(link.id)}" class="cursor-pointer hover:border-[#00b853]/60 transition-colors bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs space-y-2">
                 <div class="flex items-center justify-between">
                   <div class="font-extrabold text-[#0b1e3b] text-sm">${tName}</div>
                   <button type="button" data-unlink-trainee="${escapeHtml(link.id)}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100">فصل</button>
@@ -2689,9 +2940,10 @@
             : 'bg-emerald-100 text-emerald-800';
           const goalTxt = u.goal === 'bulk' ? 'تضخيم' : u.goal === 'maintain' ? 'ثبات' : 'تنشيف';
           const barCls = consumed > target * 1.05 ? 'bg-rose-500' : 'bg-[#00b853]';
+          coachTraineeCache[link.id] = { link, u, targets, totals, dayObj, txs, weightLogs: appData.weightLogs || [] };
 
           return `
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs space-y-3">
+            <div data-open-trainee="${escapeHtml(link.id)}" class="cursor-pointer hover:border-[#00b853]/60 transition-all bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-2">
@@ -2727,6 +2979,7 @@
                   <div class="font-extrabold text-emerald-700">${fmt(dayObj?.steps || 0)}</div>
                 </div>
               </div>
+              <div class="text-[11px] font-bold text-[#00a84a] text-center pt-1">اضغط لعرض التفاصيل وإرسال توجيه ←</div>
             </div>`;
         }).join('');
 
@@ -2736,12 +2989,16 @@
         listEl.innerHTML = cardsHtml;
 
         listEl.querySelectorAll('[data-unlink-trainee]').forEach(btn => {
-          btn.addEventListener('click', async () => {
+          btn.addEventListener('click', async (ev) => {
+            ev.stopPropagation();
             const linkId = btn.dataset.unlinkTrainee;
             await sbClient.from('coach_links').delete().eq('id', linkId);
             showToast('تم فصل المتدرب', 'info');
             loadCoachDashboard();
           });
+        });
+        listEl.querySelectorAll('[data-open-trainee]').forEach(card => {
+          card.addEventListener('click', () => openTraineeDetailModal(card.dataset.openTrainee));
         });
       } catch (e) {
         console.error('loadCoachDashboard error:', e);
@@ -3555,6 +3812,50 @@
         if (ok) inp.value = '';
       });
       document.getElementById('btnUnlinkCoach').addEventListener('click', () => unlinkTraineeCoach());
+
+      document.getElementById('btnDismissCoachNote').addEventListener('click', async () => {
+        const card = document.getElementById('coachNoteCard');
+        const linkId = card.dataset.linkId;
+        card.classList.add('hidden');
+        if (sbClient && linkId) {
+          try { await sbClient.from('coach_links').update({ coach_note_read: true }).eq('id', linkId); } catch (e) {}
+        }
+      });
+
+      document.getElementById('btnCloseTraineeModal').addEventListener('click', () => {
+        document.getElementById('traineeDetailModal').classList.add('hidden');
+      });
+      document.getElementById('traineeDetailModal').addEventListener('click', e => {
+        if (e.target.id === 'traineeDetailModal') e.target.classList.add('hidden');
+      });
+
+      document.getElementById('btnSendCoachNote').addEventListener('click', async () => {
+        if (!sbClient || !activeCoachLinkId) return;
+        const noteText = document.getElementById('inpCoachNote').value.trim();
+        const btn = document.getElementById('btnSendCoachNote');
+        btn.disabled = true;
+        try {
+          const nowIso = new Date().toISOString();
+          const { error } = await sbClient
+            .from('coach_links')
+            .update({ coach_note: noteText, coach_note_at: nowIso, coach_note_read: false })
+            .eq('id', activeCoachLinkId);
+          if (error) {
+            console.error('send coach note error:', error);
+            showToast('شغّل تحديث coach_setup.sql الأول في Supabase', 'error');
+            return;
+          }
+          if (coachTraineeCache[activeCoachLinkId]) {
+            coachTraineeCache[activeCoachLinkId].link.coach_note = noteText;
+            coachTraineeCache[activeCoachLinkId].link.coach_note_at = nowIso;
+            coachTraineeCache[activeCoachLinkId].link.coach_note_read = false;
+          }
+          document.getElementById('tdmLastNoteStatus').textContent = noteText ? 'أُرسلت (لم تُقرأ بعد)' : '';
+          showToast(noteText ? 'تم إرسال التوجيه للمتدرب!' : 'تم مسح التوجيه', 'success');
+        } finally {
+          btn.disabled = false;
+        }
+      });
 
       // First-Time Onboarding Form submit
       document.getElementById('onboardingForm').addEventListener('submit', async e => {
