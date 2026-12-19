@@ -165,6 +165,12 @@
   </style>
 </head>
 <body class="min-h-screen antialiased">
+  <!-- Boot / Sync Loading Overlay (Prevents main dashboard flashing before auth & cloud state finish) -->
+  <div id="authBootOverlay" class="fixed inset-0 z-[110] bg-[#071120] flex flex-col items-center justify-center gap-4 text-white">
+    <div class="w-12 h-12 rounded-full border-4 border-slate-700 border-t-[#00e676] animate-spin"></div>
+    <p id="authBootText" class="text-xs font-bold text-slate-300 tracking-wide">جاري تجهيز حسابك...</p>
+  </div>
+
   <!-- Auth Screen: Login, Open Sign-Up & Google OAuth (Active when Supabase keys are configured) -->
   <div id="loginScreen" class="hidden fixed inset-0 z-[100] bg-[#071120] flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-[#0f1f38] border border-slate-700/60 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 text-white">
@@ -1124,43 +1130,71 @@
       return s.includes('@') ? s : `${s}@${DEFAULT_LOGIN_DOMAIN}`;
     }
 
+    function buildCloudPayload() {
+      const dayObj = ensureDay(state.activeDate);
+      dayObj.transactions = state.transactions;
+      return {
+        user_id: currentAuthUser.id,
+        app_data: {
+          user: state.user,
+          days: state.days,
+          lastOpenDate: state.lastOpenDate,
+          userFoods,
+          favorites: state.favorites || [],
+          weightLogs: state.weightLogs || [],
+          theme: isDarkMode() ? 'dark' : 'light'
+        },
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    async function pushCloudStateNow() {
+      if (!sbClient || !currentAuthUser) return false;
+      clearTimeout(cloudSaveTimer);
+      try {
+        try { localStorage.setItem('calorie_bank_owner_id', currentAuthUser.id); } catch (e) {}
+        const { error } = await sbClient.from('user_app_state').upsert(buildCloudPayload(), { onConflict: 'user_id' });
+        return !error;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function scheduleCloudSave() {
       if (!sbClient || !currentAuthUser) return;
       clearTimeout(cloudSaveTimer);
-      cloudSaveTimer = setTimeout(async () => {
-        try {
-          const dayObj = ensureDay(state.activeDate);
-          dayObj.transactions = state.transactions;
-          const payload = {
-            user_id: currentAuthUser.id,
-            app_data: {
-              user: state.user,
-              days: state.days,
-              lastOpenDate: state.lastOpenDate,
-              userFoods,
-              favorites: state.favorites || [],
-              weightLogs: state.weightLogs || [],
-              theme: isDarkMode() ? 'dark' : 'light'
-            },
-            updated_at: new Date().toISOString()
-          };
-          await sbClient.from('user_app_state').upsert(payload, { onConflict: 'user_id' });
-        } catch (e) {
-          // silently keep local backup if offline
-        }
-      }, 600);
+      cloudSaveTimer = setTimeout(() => { pushCloudStateNow(); }, 600);
     }
 
     async function pullCloudState() {
       if (!sbClient || !currentAuthUser) return;
+      const obScreen = document.getElementById('onboardingScreen');
       try {
         const { data, error } = await sbClient
           .from('user_app_state')
           .select('app_data')
           .eq('user_id', currentAuthUser.id)
           .maybeSingle();
-        const obScreen = document.getElementById('onboardingScreen');
-        if (!error && data && data.app_data && data.app_data.user) {
+
+        // IMPORTANT: On network/server error, DO NOT wipe local state or force onboarding!
+        if (error) {
+          let localOwner = null;
+          try { localOwner = localStorage.getItem('calorie_bank_owner_id'); } catch (e) {}
+          const hasLocalProfile = localOwner === currentAuthUser.id && state && state.user && state.user.onboarded === true;
+          if (hasLocalProfile) {
+            autoCloseAndRolloverIfNewDay();
+            syncActiveDayReference();
+            renderAll();
+            obScreen.classList.add('hidden');
+            showToast('تعذّر تحديث البيانات من السحابة — شغال بالنسخة المحفوظة', 'info');
+          } else {
+            obScreen.classList.add('hidden');
+            showToast('مشكلة مؤقتة في الاتصال بالسحابة، حاول تاني', 'info');
+          }
+          return;
+        }
+
+        if (data && data.app_data && data.app_data.user) {
           const d = data.app_data;
           // Existing users saved before onboarding flag are treated as already onboarded
           const isOnboarded = d.user.onboarded !== undefined ? Boolean(d.user.onboarded) : true;
@@ -1172,6 +1206,7 @@
           state.activeDate = getTodayKey();
           ensureDay(state.activeDate);
           userFoods = Array.isArray(d.userFoods) ? d.userFoods : [];
+          try { localStorage.setItem('calorie_bank_owner_id', currentAuthUser.id); } catch (e) {}
           saveUserFoodsLocalOnly();
           refreshFoodDropdown();
           renderCatalogExplorer();
@@ -1183,6 +1218,19 @@
           if (isOnboarded) obScreen.classList.add('hidden');
           else obScreen.classList.remove('hidden');
         } else {
+          // Confirmed by Supabase: NO row exists for this user yet!
+          // Guard: if this SAME user already has onboarded local data (e.g. saved right before app closed), sync it up instead of wiping!
+          let localOwner = null;
+          try { localOwner = localStorage.getItem('calorie_bank_owner_id'); } catch (e) {}
+          if (localOwner === currentAuthUser.id && state && state.user && state.user.onboarded === true) {
+            autoCloseAndRolloverIfNewDay();
+            syncActiveDayReference();
+            renderAll();
+            obScreen.classList.add('hidden');
+            await pushCloudStateNow();
+            return;
+          }
+
           // Brand-new Supabase user: start COMPLETELY FRESH & show Onboarding setup screen!
           const today = getTodayKey();
           state.user = { ...DEFAULT_USER, onboarded: false };
@@ -1194,6 +1242,7 @@
           state.lastOpenDate = today;
           state.transactions = state.days[today].transactions;
           userFoods = [];
+          try { localStorage.setItem('calorie_bank_owner_id', currentAuthUser.id); } catch (e) {}
           saveUserFoodsLocalOnly();
           refreshFoodDropdown();
           renderCatalogExplorer();
@@ -1202,7 +1251,15 @@
           document.getElementById('onboardingForm').reset();
           obScreen.classList.remove('hidden');
         }
-      } catch (e) {}
+      } catch (e) {
+        // Offline / exception fallback: preserve local onboarded state
+        let localOwner = null;
+        try { localOwner = localStorage.getItem('calorie_bank_owner_id'); } catch (err) {}
+        if (localOwner === currentAuthUser.id && state && state.user && state.user.onboarded === true) {
+          obScreen.classList.add('hidden');
+          renderAll();
+        }
+      }
     }
 
     const ACTIVITY_FACTORS = {
@@ -2761,23 +2818,36 @@
         authTabLogin.addEventListener('click', () => setAuthMode('login'));
         authTabSignup.addEventListener('click', () => setAuthMode('signup'));
 
+        const bootOverlay = document.getElementById('authBootOverlay');
+        const bootText = document.getElementById('authBootText');
+        const hideBootOverlay = () => { if (bootOverlay) bootOverlay.classList.add('hidden'); };
+        const showBootOverlay = (msg) => {
+          if (bootText && msg) bootText.textContent = msg;
+          if (bootOverlay) bootOverlay.classList.remove('hidden');
+        };
+
         const enterApp = async (user) => {
           if (currentAuthUser && user && currentAuthUser.id === user.id) {
             loginScreen.classList.add('hidden');
             cloudBox.classList.remove('hidden');
+            hideBootOverlay();
             return;
           }
+          showBootOverlay('جاري تحميل بيانات حسابك...');
           currentAuthUser = user;
           loginScreen.classList.add('hidden');
           cloudBox.classList.remove('hidden');
           cloudEmailEl.textContent = (user.email || '').replace(`@${DEFAULT_LOGIN_DOMAIN}`, '');
           await pullCloudState();
+          hideBootOverlay();
         };
 
         const showLogin = () => {
           currentAuthUser = null;
           cloudBox.classList.add('hidden');
+          document.getElementById('onboardingScreen').classList.add('hidden');
           loginScreen.classList.remove('hidden');
+          hideBootOverlay();
         };
 
         const showAuthError = (msg) => {
@@ -2901,6 +2971,7 @@
             localStorage.removeItem('calorie_bank_state_v2');
             localStorage.removeItem('calorie_bank_state_v1');
             localStorage.removeItem(USER_FOODS_KEY);
+            localStorage.removeItem('calorie_bank_owner_id');
           } catch (e) {}
           const today = getTodayKey();
           state = { user: { ...DEFAULT_USER, onboarded: false }, days: { [today]: { transactions: [], rolloverCalories: 0, closed: false, waterGlasses: 0, steps: 0 } }, favorites: [], weightLogs: [], activeDate: today, lastOpenDate: today, transactions: [] };
@@ -2923,6 +2994,9 @@
             showLogin();
           }
         });
+      } else {
+        const bootOverlay = document.getElementById('authBootOverlay');
+        if (bootOverlay) bootOverlay.classList.add('hidden');
       }
 
       // First-Time Onboarding Form submit
@@ -2954,7 +3028,10 @@
         state.activeDate = today;
         state.lastOpenDate = today;
         syncActiveDayReference();
-        saveState();
+        saveStateLocalOnly();
+        if (sbClient && currentAuthUser) {
+          pushCloudStateNow();
+        }
         renderAll();
         document.getElementById('onboardingScreen').classList.add('hidden');
         const t = calculateTargets(state.user);
